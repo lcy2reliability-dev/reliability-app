@@ -101,6 +101,14 @@
         .detail-field .value { font-size:15px; color:#1a1a2e; font-weight:500; }
         .login-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:#232F3E; z-index:99999; display:flex; align-items:center; justify-content:center; }
         body.login-on .loading { z-index:100003; } body.login-on .modal-overlay { z-index:100004; } body.login-on .toast { z-index:100005; }
+        body.ann-on .loading, body.viewer-on .loading, body.legal-on .loading, body.tour-on .loading, body.burger-on .loading, body.msg-panel-on .loading { z-index:100003; }
+        body.ann-on .modal-overlay, body.viewer-on .modal-overlay, body.legal-on .modal-overlay, body.tour-on .modal-overlay, body.burger-on .modal-overlay, body.msg-panel-on .modal-overlay { z-index:100004; }
+        body.ann-on .toast, body.viewer-on .toast, body.legal-on .toast, body.tour-on .toast, body.burger-on .toast, body.msg-panel-on .toast { z-index:100005; }
+        body.viewer-top .img-viewer-overlay { z-index:100006; } body.viewer-top .toast { z-index:100007; }
+        .toast:not(.show) { pointer-events:none; }
+        body.msg-on:not(.rec-on) .toast { bottom:calc(84px + env(safe-area-inset-bottom, 0px)); }
+        body.msg-on:not(.rec-on) .detail-overlay .detail-content { padding-bottom:88px; }
+        body.rec-on .msg-fab, body.rec-on .sync-status { display:none !important; }
         .login-card { background:white; border-radius:16px; padding:32px; max-width:380px; width:90%; text-align:center; }
         .login-card h2 { margin-bottom:8px; color:#1a1a2e; }
         .login-card p { color:#6b7280; font-size:14px; margin-bottom:20px; }
@@ -237,7 +245,7 @@
         .tour-highlight{position:absolute;z-index:99992;border-radius:8px;box-shadow:0 0 0 4000px rgba(0,0,0,0.6);transition:all 0.3s ease;}
         .tour-tooltip{position:absolute;z-index:99993;background:white;border-radius:12px;padding:20px;max-width:320px;box-shadow:0 8px 32px rgba(0,0,0,0.3);}
         .tour-tooltip h3{margin:0 0 8px;font-size:15px;color:#1e293b;}
-        .tour-tooltip p{margin:0 0 16px;font-size:13px;color:#4b5563;line-height:1.5;}
+        .tour-tooltip p{margin:0 0 16px;font-size:13px;color:#4b5563;line-height:1.5;white-space:pre-line;}
         .tour-tooltip .tour-actions{display:flex;align-items:center;justify-content:space-between;}
         .tour-tooltip .tour-btn{padding:6px 14px;border:none;border-radius:6px;font-size:12px;font-weight:600;cursor:pointer;}
         .tour-tooltip .tour-btn-primary{background:#2563eb;color:white;}
@@ -248,12 +256,12 @@
         /* What's New Badge */
         .whats-new-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;background:#ef4444;border-radius:50%;display:none;}
         .whats-new-dot.active{display:block;}
-        body:not(.role-admin) .admin-only{display:none!important;}
+        body:not(.role-admin) .admin-only{display:none!important;} body.role-pending .pending-hide{display:none!important;}
         .role-review-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;margin-left:6px;vertical-align:middle;}
-        .sync-status{ display:none; position:fixed; bottom:12px; left:12px; z-index:9996; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.15); max-width:72vw; }
+        .sync-status{ display:none; position:fixed; bottom:12px; left:12px; z-index:9998; padding:8px 14px; border-radius:20px; font-size:12px; font-weight:600; box-shadow:0 2px 8px rgba(0,0,0,0.15); max-width:72vw; }
         /* Messages (v1.30): chat button bottom-right, pop-up for new messages, panel (full screen on phones) */
         .toast.info { background: #2563eb; }
-        .msg-fab{ display:none; position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); width:56px; height:56px; border-radius:50%; background:#232F3E; color:#fff; border:none; box-shadow:0 4px 12px rgba(0,0,0,0.28); z-index:9996; cursor:pointer; align-items:center; justify-content:center; font-size:24px; line-height:1; padding:0; }
+        .msg-fab{ display:none; position:fixed; right:16px; bottom:calc(16px + env(safe-area-inset-bottom, 0px)); width:56px; height:56px; border-radius:50%; background:#232F3E; color:#fff; border:none; box-shadow:0 4px 12px rgba(0,0,0,0.28); z-index:9997; cursor:pointer; align-items:center; justify-content:center; font-size:24px; line-height:1; padding:0; }
         body.msg-on .msg-fab{ display:flex; }
         body.msg-on.msg-panel-on .msg-fab{ display:none; } /* panel covers it; stops the badge peeking out */
         body.msg-on .content{ padding-bottom:88px; }
@@ -374,6 +382,7 @@
         .msg-read-state.yes{ color:#059669; }
         .sync-status.pending{ background:#fef3c7; color:#92400e; border:1px solid #fde68a; }
         .sync-status.ok{ background:#d1fae5; color:#065f46; border:1px solid #a7f3d0; }
+        .sync-status.failed{ background:#fee2e2; color:#991b1b; border:1px solid #fecaca; }
         /* Record-form v1.10: baseline hints, live tint, sticky save bar, step-through, number pad */
         .rec-toolbar{ display:flex; justify-content:flex-end; margin-bottom:10px; }
         .rec-point-group{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:12px; margin-bottom:10px; }
@@ -878,7 +887,7 @@
                 <input type="password" id="login-pin-confirm" inputmode="numeric" maxlength="12" placeholder="Re-enter PIN" autocomplete="new-password" style="display:none;" onkeyup="if(event.key==='Enter')submitLoginOrRegister()">
                 <label id="login-terms-row" style="display:none;align-items:flex-start;gap:8px;font-size:13px;color:#374151;margin-top:12px;cursor:pointer;text-align:left;">
                     <input type="checkbox" id="login-terms" style="width:16px;height:16px;flex:none;margin:2px 0 0;">
-                    <span>I have read and accept the <a role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();openTerms();" style="color:#2563eb;text-decoration:underline;cursor:pointer;">Terms &amp; Conditions</a> and <a role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();openPrivacy();" style="color:#2563eb;text-decoration:underline;cursor:pointer;">Privacy Policy</a>.</span>
+                    <span>I have read and accept the <a role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();openTerms();" style="color:#2563eb;text-decoration:underline;cursor:pointer;display:inline-block;padding:12px 2px;margin:-12px 0;">Terms &amp; Conditions</a> and <a role="button" tabindex="0" onclick="event.preventDefault();event.stopPropagation();openPrivacy();" style="color:#2563eb;text-decoration:underline;cursor:pointer;display:inline-block;padding:12px 2px;margin:-12px 0;">Privacy Policy</a>.</span>
                 </label>
                 <label id="login-shared-row" style="display:flex;align-items:center;gap:8px;font-size:13px;color:#374151;margin-top:12px;cursor:pointer;text-align:left;">
                     <input type="checkbox" id="login-shared" style="width:16px;height:16px;flex:none;margin:0;">
@@ -1067,7 +1076,7 @@
     </div>
     <div id="offline-banner" role="status" aria-live="polite" style="display:none;background:#fee2e2;color:#991b1b;padding:10px 16px;text-align:center;font-size:13px;font-weight:600;border-bottom:1px solid #fca5a5;">&#9888; You are offline — changes may not save until your connection returns.</div>
     <div id="sync-status" class="sync-status" role="status" aria-live="polite" style="display:none;"></div>
-    <div id="pending-approval-banner" role="status" aria-live="polite" style="display:none;background:#fef3c7;color:#92400e;padding:10px 16px;text-align:center;font-size:13px;font-weight:600;border-bottom:1px solid #fcd34d;">&#9203; Confirm your email to unlock editing. We sent a link to your Amazon inbox &mdash; click it, then return here. <a role="button" tabindex="0" onclick="resendConfirmation()" style="color:#92400e;text-decoration:underline;cursor:pointer;">Resend link</a></div>
+    <div id="pending-approval-banner" role="status" aria-live="polite" style="display:none;background:#fef3c7;color:#92400e;padding:10px 16px;text-align:center;font-size:13px;font-weight:600;border-bottom:1px solid #fcd34d;">&#9203; Confirm your email to unlock editing. We sent a link to your Amazon inbox &mdash; click it, then return here. <a role="button" tabindex="0" onclick="resendConfirmation()" style="color:#92400e;text-decoration:underline;cursor:pointer;display:inline-block;padding:12px 8px;margin:-12px 0;">Resend link</a></div>
     <div class="content">
         <!-- SEARCH -->
         <div id="sec-search" class="section active" role="tabpanel" aria-labelledby="tab-search">
@@ -1394,6 +1403,7 @@
             </div>
         </div>
     </div>
+    <div class="toast" id="toast-prev" aria-hidden="true"></div>
     <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
     <button type="button" id="msg-fab" class="msg-fab" aria-label="Messages" onclick="openMessages()"><span aria-hidden="true">&#128172;</span><span id="msg-fab-badge" class="msg-fab-badge"></span></button>
     <div id="msg-pop" class="msg-pop" role="status" aria-live="polite" onclick="_msgPopTap()"></div>
@@ -1495,8 +1505,17 @@
     function loginIdToEmail(id){ return String(id).toLowerCase().replace(/[^a-z0-9._-]/g,'') + '@' + AUTH_EMAIL_DOMAIN; }
     function isAdmin(){ return currentRole === 'admin'; }
     function canWrite(){ if(currentRole === 'admin') return true; return currentRole === 'technician' && (currentEmailVerified === true || currentReviewed === true); }
-    function requireWrite(){ if(canWrite()) return true; if(currentRole === 'technician' && currentEmailVerified !== true){ showToast('Confirm your email to unlock editing - check your Amazon inbox for the link we sent (tap Resend on the amber banner if needed).', 'error'); } else { showToast('You have view-only access. Ask an admin to upgrade your role.', 'error'); } return false; }
+    function requireWrite(){ if(canWrite()) return true; if(currentRole === 'technician' && currentEmailVerified !== true){ _confirmEmailPrompt(); } else { showToast('You have view-only access. Ask an admin to upgrade your role.', 'error'); } return false; }
     function requireAdmin(){ if(!isAdmin()){ showToast('Admins only.', 'error'); return false; } return true; }
+    // A dialog rather than a short message: it says why editing is locked and offers the link again.
+    function _confirmEmailPrompt(){
+        var mo = document.getElementById('modal');
+        if (mo && mo.classList.contains('active')) { showToast('Confirm your email to unlock editing - check your Amazon inbox for the link we sent (tap Resend on the amber banner if needed).', 'error'); return; }
+        showCustomModal('Confirm your email first', '<p style="font-size:14px;color:#374151;line-height:1.5;margin:0 0 8px;">Editing unlocks once you tap the link we sent to your Amazon inbox. Then come back to the app.</p><p style="font-size:13px;color:#6b7280;margin:0;">No email? Check Junk, or tap Resend link.</p>', [
+            { label: 'Resend link', class: 'btn-secondary', value: 'resend' },
+            { label: 'OK', class: 'btn-primary', value: 'ok' }
+        ]).then(function(r){ if (r === 'resend') resendConfirmation(); });
+    }
     function normalizeRole(r){ return (r === 'admin') ? 'admin' : 'technician'; } // 2-tier model: legacy 'viewer' -> technician
     function auditUser(){ return (currentUser || 'unknown'); }
     // Append-only change log: who changed what, and when. Fire-and-forget; never blocks the action.
@@ -1627,7 +1646,7 @@
             if(c === 'auth/operation-not-allowed'){ showToast('Login not enabled yet - contact your admin', 'error'); }
             else if(c === 'auth/weak-password'){ showToast('PIN must be at least 6 digits', 'error'); }
             else if(c === 'auth/invalid-email'){ showToast('That email address is not valid', 'error'); }
-            else { showToast('Could not set up your login. Please try again or contact your admin.', 'error'); }
+            else { showToast(_authErrText(e, 'Could not set up your login. Please try again or contact your admin.'), 'error'); }
         }
     }
     // Removing a user deletes only their profile; their PIN login stays in Firebase Auth, so the same email + PIN rebuilds the profile.
@@ -1675,7 +1694,11 @@
         if(!auth){ showToast('Not available right now', 'error'); return; }
         var email = loginIdToEmail(id);
         showLoading();
-        try { await auth.sendPasswordResetEmail(email); } catch(_e){}
+        try { await auth.sendPasswordResetEmail(email); } catch(e){
+            // an unknown ID gets the same reply as a known one (no hint which IDs exist)
+            var _c = e && e.code;
+            if (_c === 'auth/network-request-failed' || _c === 'auth/too-many-requests') { hideLoading(); showToast(_authErrText(e, '', 'Too many tries. Wait a few minutes, then tap Send reset link again.'), 'error'); return; }
+        }
         hideLoading(); closeModal();
         showToast('If that Login ID is set up, a reset link is on its way to the Amazon inbox.', 'success');
     }
@@ -1688,6 +1711,14 @@
         document.getElementById('modal-actions').innerHTML = '<button class="btn btn-secondary" onclick="closeModal()">Cancel</button><button class="btn btn-primary" onclick="saveNewPin()">Save PIN</button>';
         document.getElementById('modal').classList.add('active'); _openModalA11y();
         setTimeout(function(){ var el = document.getElementById('cp-current'); if(el) el.focus(); }, 50);
+    }
+    // Plain English for the sign-in errors people actually hit; anything else gets the caller's fallback.
+    function _authErrText(e, fallback, tooMany){
+        var c = e && e.code ? e.code : '';
+        if (c === 'auth/too-many-requests') return tooMany || 'Too many tries. Wait a few minutes, or tap "Forgot PIN?" to reset your PIN by email.';
+        if (c === 'auth/network-request-failed') return 'No connection. Check your signal and try again.';
+        if (c === 'auth/user-disabled') return 'This login has been switched off. Ask an admin.';
+        return fallback;
     }
     async function saveNewPin(){
         var cur = (document.getElementById('cp-current').value || '').trim();
@@ -1708,13 +1739,13 @@
             var c = e && e.code ? e.code : '';
             if(c === 'auth/wrong-password' || c === 'auth/invalid-credential' || c === 'auth/invalid-login-credentials'){ showToast('Current PIN is incorrect', 'error'); }
             else if(c === 'auth/weak-password'){ showToast('New PIN must be at least 6 digits', 'error'); }
-            else { showToast('Could not change PIN: ' + (e && e.message ? e.message : 'error'), 'error'); }
+            else { showToast(_authErrText(e, 'Could not change your PIN. Please try again.', 'Too many tries. Wait a few minutes, then try again.'), 'error'); }
         }
     }
     function resendConfirmation(){
         if(!auth || !auth.currentUser){ showToast('Sign in first', 'error'); return; }
         showLoading();
-        auth.currentUser.sendEmailVerification().then(function(){ hideLoading(); showToast('Confirmation link re-sent to your Amazon inbox.', 'success'); }).catch(function(e){ hideLoading(); showToast('Could not resend: ' + (e && e.message ? e.message : 'error'), 'error'); });
+        auth.currentUser.sendEmailVerification().then(function(){ hideLoading(); showToast('Confirmation link re-sent to your Amazon inbox.', 'success'); }).catch(function(e){ hideLoading(); showToast(_authErrText(e, 'Could not resend the link. Please try again later.', 'Too many requests. Wait a few minutes, then tap Resend link again.'), 'error'); });
     }
     function recheckEmailVerified(){
         if(!auth || !auth.currentUser || currentRole !== 'technician') return;
@@ -1724,7 +1755,7 @@
             if(v && currentEmailVerified !== true){
                 currentEmailVerified = true; currentReviewed = true;
                 if(currentUid){ try { db.ref('users/' + currentUid + '/reviewed').set(true); logAudit('emailVerified','user',currentUid,{}); } catch(_e){} }
-                applyRoleVisibility();
+                applyRoleVisibility(); _unlockNotesInput();
                 showToast('Email confirmed - editing unlocked.', 'success');
                 if(typeof renderDashboard === 'function'){ try { renderDashboard(); } catch(_e){} }
             }
@@ -1732,6 +1763,38 @@
     }
     window.addEventListener('focus', recheckEmailVerified);
     document.addEventListener('visibilitychange', function(){ if(!document.hidden) recheckEmailVerified(); });
+    // An admin's role change, approval or removal applies when the app is next brought to the front,
+    // not only at the next login. At most one small profile read every 20 s.
+    var _profCheckAt = 0;
+    function _profileRecheck(force){
+        if (!AUTH_ENABLED || !db || !currentUid || !auth || !auth.currentUser) return;
+        var now = Date.now(); if (!force && now - _profCheckAt < 20000) return; _profCheckAt = now;
+        var uid = currentUid;
+        return db.ref('users/' + uid).once('value').then(function(s){
+            if (uid !== currentUid) return;
+            var u = s.val();
+            if (!u || u.status === 'removed') {
+                try { _msgStop(); } catch(_e){} try { _annStop(); } catch(_e){}
+                auth.signOut().catch(function(){});
+                showToast('An admin removed your app profile. To come back, tap "Set up your login" and use the same Amazon email and PIN.', 'error');
+                return;
+            }
+            var r = normalizeRole(u.role), rv = (u.reviewed === true);
+            if (!rv && currentReviewed === true && currentEmailVerified === true) rv = true;
+            if (r === currentRole && rv === currentReviewed) return;
+            var wasA = isAdmin(), wasW = canWrite();
+            currentRole = r; currentReviewed = rv;
+            applyRoleVisibility(); _unlockNotesInput();
+            var bu = document.getElementById('burger-user');
+            if (bu) bu.innerHTML = '&#128100; ' + escapeHtml(currentUser) + ' <span style="font-size:11px;color:#6b7280;">(' + escapeHtml(currentRole) + ')</span>';
+            var m = (isAdmin() && !wasA) ? 'An admin gave you admin access.' : (!isAdmin() && wasA) ? 'An admin changed your access to technician.' : (canWrite() && !wasW) ? 'Approved - editing unlocked.' : (!canWrite() && wasW) ? 'Editing is locked until an admin approves you.' : '';
+            if (m) showToast(m, 'info');
+            if (typeof renderDashboard === 'function') { try { renderDashboard(); } catch(_e){} }
+        }).catch(function(){});
+    }
+    window.addEventListener('focus', function(){ _profileRecheck(); });
+    document.addEventListener('visibilitychange', function(){ if (document.hidden || !currentUser) return; _profileRecheck(); try { cleanupOldWork(); } catch(_e){} });
+    setInterval(function(){ if (!document.hidden) _profileRecheck(); }, 5 * 60 * 1000);
     ['click','keydown','touchstart'].forEach(function(ev){ try{ document.addEventListener(ev, stampActive, {passive:true}); }catch(_e){ document.addEventListener(ev, stampActive); } });
     document.addEventListener('visibilitychange', function(){ if(document.hidden) return; if(currentUid && _sessionIdleExceeded()){ _relockForIdle(); } else { stampActive(); } });
     setInterval(function(){ if(currentUid && _sessionIdleExceeded()){ _relockForIdle(); } }, 5 * 60 * 1000);
@@ -1768,16 +1831,18 @@
                 showToast('Login ID or PIN not recognised. Forgotten your PIN? Tap "Forgot PIN?". New here? Tap "Set up your login".', 'error');
                 return;
             }
-            hideLoading();
-            showToast('Could not sign in: ' + (e && e.message ? e.message : 'error'), 'error');
+            hideLoading(); console.warn('Sign-in failed:', e);
+            showToast(_authErrText(e, 'Could not sign in. Please try again.'), 'error');
         }
     }
 
     // Drives the whole session: auto-login if a Firebase Auth session persists, else show login.
+    var _PROFILE_READ_MS = 20000;
     function initAuth() {
         if (_isPreview || !auth) { return; }
         auth.onAuthStateChanged(async function(user) {
             if (user) {
+                var _profRead = false;
                 try {
                     if (_sessionIdleExceeded()) {
                         try{ var _rid = (user.email || '').split('@')[0]; if(_rid && localStorage.getItem('reliability_shared_device') !== '1') localStorage.setItem('reliability_app_user', _rid); }catch(_e){}
@@ -1786,7 +1851,7 @@
                         showToast('You have been away for a while. Please re-enter your PIN.', 'info');
                         return;
                     }
-                    var snap = await db.ref('users/' + user.uid).once('value');
+                    var snap = await Promise.race([db.ref('users/' + user.uid).once('value'), new Promise(function(_ok, no){ setTimeout(function(){ no(new Error('profile read timed out')); }, _PROFILE_READ_MS); })]);
                     var u = snap.val();
                     if (!u && (_registeringP || _registeringUid === user.uid)) {
                         // Registration is writing the full profile right now: wait for that write (max 10 s), then re-read.
@@ -1800,6 +1865,7 @@
                         showToast('Your app profile was removed or never finished. Tap "Set up your login" and use the same Amazon email and PIN to get back in.', 'error');
                         return;
                     }
+                    _profRead = true;
                     currentUid = user.uid;
                     currentUser = (u.loginId || (user.email || '').split('@')[0] || '').toLowerCase();
                     currentRole = normalizeRole(u.role);
@@ -1815,11 +1881,19 @@
                     applyRoleVisibility();
                     hideLoading();
                     onLoginComplete();
-                } catch (e) { hideLoading(); console.error('Auth profile load failed:', e); showToast('Could not load your profile', 'error'); }
+                } catch (e) {
+                    hideLoading(); console.error('Auth profile load failed:', e);
+                    // still signed in to Firebase, a second Sign in would change nothing: sign out so it can be tried again
+                    if (!_profRead) { try { await auth.signOut(); } catch(_e){} showToast('Couldn\x27t load your profile. Check your signal and try again.', 'error'); }
+                    else showToast('Could not load your profile', 'error');
+                }
             } else {
+                var _ended = !!currentUid;
                 currentUid = null; currentRole = 'technician'; currentReviewed = false; currentEmailVerified = false;
                 if (typeof _msgStop === 'function') _msgStop();
                 if (typeof _annStop === 'function') _annStop();
+                // idle lock or removed by an admin: nothing of the last session stays open under the login screen
+                if (_ended) _closeAllLayers();
                 applyRoleVisibility();
                 initLogin();
             }
@@ -1859,22 +1933,51 @@
     // ============================================================
     // UTILITIES
     // ============================================================
-    var _toastTimer = null;
-    function showToast(msg, type='success') { const t=document.getElementById('toast'); t.textContent=msg; t.className='toast '+type+' show'; clearTimeout(_toastTimer); _toastTimer=setTimeout(()=>t.className='toast', document.body.classList.contains('login-on') ? 6000 : 3000); }
-    var _loadingTimer = null;
-    function showLoading() { document.getElementById('loading').classList.add('active'); clearTimeout(_loadingTimer); _loadingTimer = setTimeout(hideLoading, 15000); }
+    var _toastTimer = null, _toastPrevTimer = null, _toastEnd = 0, _toastType = '';
+    function _toastMs(msg, type){ var base = type === 'error' ? 6000 : (type === 'info' ? 5000 : 3000); var ms = Math.min(12000, Math.max(base, String(msg == null ? '' : msg).length * 60)); return document.body.classList.contains('login-on') ? Math.max(ms, 6000) : ms; }
+    // Keeps messages clear of the chat reply box and of a dialog's buttons (on phones a dialog is a bottom sheet):
+    // above the sheet when it leaves room, else at the top of the screen.
+    function _toastPlace(){
+        var t = document.getElementById('toast'), p = document.getElementById('toast-prev'); if (!t) return;
+        t.style.top = ''; t.style.bottom = '';
+        var H = window.innerHeight, h = t.offsetHeight, bottom = parseFloat(getComputedStyle(t).bottom) || 0, top = null;
+        var f = document.body.classList.contains('msg-panel-on') ? document.getElementById('msg-foot') : null;
+        if (f && f.offsetHeight) bottom = Math.max(10, Math.round(H - f.getBoundingClientRect().top + 8));
+        var m = document.getElementById('modal'), mi = (m && m.classList.contains('active')) ? document.getElementById('modal-inner') : null;
+        if (mi) { var r = mi.getBoundingClientRect(); if (r.bottom > H - bottom - h - 8) { if (r.top >= h + 18) bottom = Math.round(H - r.top + 8); else top = 10; } }
+        if (top != null) { t.style.top = top + 'px'; t.style.bottom = 'auto'; } else t.style.bottom = bottom + 'px';
+        if (!p) return;
+        if (top != null) { p.style.top = (top + h + 8) + 'px'; p.style.bottom = 'auto'; } else { p.style.top = ''; p.style.bottom = (bottom + h + 8) + 'px'; }
+    }
+    function showToast(msg, type='success') {
+        const t = document.getElementById('toast'), p = document.getElementById('toast-prev'), now = Date.now();
+        // an error still on screen moves up instead of being wiped by the next message
+        if (p && t.classList.contains('show') && _toastType === 'error' && _toastEnd - now > 800 && t.textContent !== String(msg)) {
+            p.textContent = t.textContent; p.className = 'toast error show';
+            clearTimeout(_toastPrevTimer); _toastPrevTimer = setTimeout(function(){ p.className = 'toast'; }, _toastEnd - now);
+        }
+        t.textContent = msg; t.className = 'toast ' + type + ' show'; _toastPlace();
+        var ms = _toastMs(msg, type); _toastType = type; _toastEnd = now + ms;
+        clearTimeout(_toastTimer); _toastTimer = setTimeout(() => t.className = 'toast', ms);
+    }
+    var _loadingTimer = null, _loadingMs = 15000;
+    // While a dialog waits for the user the wait is theirs, so the clock restarts.
+    function _loadingTimeout(){ var m = document.getElementById('modal'); if (m && m.classList.contains('active')) { _loadingTimer = setTimeout(_loadingTimeout, _loadingMs); return; } hideLoading(); showToast('Still working - check your signal. Wait for the result before you tap again.', 'info'); }
+    function showLoading() { document.getElementById('loading').classList.add('active'); clearTimeout(_loadingTimer); _loadingTimer = setTimeout(_loadingTimeout, _loadingMs); }
     function hideLoading() { clearTimeout(_loadingTimer); document.getElementById('loading').classList.remove('active'); }
     // Connectivity, offline reading buffer, and reading drafts (v1.10)
     var _fbConnected = true;
     var RB_KEY = 'rme_pending_readings';
     function _getPendingReadings(){ try{ return JSON.parse(localStorage.getItem(RB_KEY)||'[]'); }catch(e){ return []; } }
-    function _setPendingReadings(a){ try{ localStorage.setItem(RB_KEY, JSON.stringify(a)); }catch(e){} }
+    function _setPendingReadings(a){ try{ localStorage.setItem(RB_KEY, JSON.stringify(a)); return true; }catch(e){ return false; } }
     function pendingReadingsCount(){ return _getPendingReadings().length; }
-    function bufferReading(entry){ var a=_getPendingReadings(); a.push(entry); _setPendingReadings(a); updateSyncStatus(); }
+    function bufferReading(entry){ var a=_getPendingReadings(); a.push(entry); var ok=_setPendingReadings(a); updateSyncStatus(); return ok; }
+    var _syncFailN = 0;
     function updateSyncStatus(){
         var el=document.getElementById('sync-status'); if(!el) return;
         var n=pendingReadingsCount();
-        if(n>0){ el.style.display='block'; el.className='sync-status pending'; el.innerHTML='&#8635; '+n+' reading'+(n===1?'':'s')+' waiting to sync'; }
+        if(n>0 && _syncFailN>0){ var f=Math.min(n,_syncFailN); el.style.display='block'; el.className='sync-status failed'; el.innerHTML='&#9888; '+f+' reading'+(f===1?'':'s')+' could not sync'+(n>f?(', '+(n-f)+' waiting'):'')+' - retrying'; }
+        else if(n>0){ el.style.display='block'; el.className='sync-status pending'; el.innerHTML='&#8635; '+n+' reading'+(n===1?'':'s')+' waiting to sync'; }
         else { el.style.display='none'; }
     }
     var _offlineBannerTimer = null;
@@ -1912,27 +2015,29 @@
             _setPendingReadings(a); a=_getPendingReadings();
         }
         _flushingReadings=true;
-        var remaining=[], _syncedKeys={}, _syncedN={};
+        var remaining=[], _syncedKeys={}, _syncedN={}, _noteFail=0;
         for(var i=0;i<a.length;i++){
             var e=a[i];
             try{
                 if(e.id) await db.ref('readings/'+e.routeKey+'/'+e.id).set(e.payload);
                 else await db.ref('readings/'+e.routeKey).push(e.payload);
                 _syncedKeys[e.routeKey]=1; var _sj=JSON.stringify(e); _syncedN[_sj]=(_syncedN[_sj]||0)+1;
-                if(e.note){ try{ await addNote('routes', e.routeKey, e.note); }catch(_n){} }
+                if(e.note){ try{ await addNote('routes', e.routeKey, e.note); }catch(_n){ _noteFail++; } }
             }catch(err){ remaining.push(e); }
         }
         // a reading saved offline while this flush was running is still in storage: keep it, drop only what was pushed
         var _left=_getPendingReadings().filter(function(x){ var k=JSON.stringify(x); if(_syncedN[k]){ _syncedN[k]--; return false; } return true; });
         _setPendingReadings(_left);
         _flushingReadings=false;
+        _syncFailN=remaining.length;
         if(_left.length>remaining.length) setTimeout(flushPendingReadings, 1000);
         updateSyncStatus();
+        if(remaining.length) showToast(remaining.length+' reading'+(remaining.length===1?'':'s')+' could not sync. The app keeps trying when the signal comes back; tell an admin if this keeps happening.','error');
         if(Object.keys(_syncedKeys).length){ invalidateAlertsCache(); if(typeof _sparkCache!=='undefined'){ Object.keys(_syncedKeys).forEach(function(k){ delete _sparkCache[k]; }); } }
         if(remaining.length===0 && a.length>0){
             var el=document.getElementById('sync-status');
             if(el){ el.style.display='block'; el.className='sync-status ok'; el.innerHTML='&#10003; All readings synced'; setTimeout(function(){ if(pendingReadingsCount()===0 && el){el.style.display='none';} },3000); }
-            showToast(a.length+' offline reading'+(a.length===1?'':'s')+' synced','success');
+            showToast(a.length+' offline reading'+(a.length===1?'':'s')+' synced'+(_noteFail?(', but '+_noteFail+' note'+(_noteFail===1?'':'s')+' could not be added to the route page'):''),_noteFail?'error':'success');
         }
     }
     // Reading drafts - survive reload / phone lock mid-entry
@@ -1958,12 +2063,15 @@
         var iv=document.getElementById('img-viewer');
         if(iv&&iv.classList.contains('active')){iv.classList.remove('active');if(typeof _ivReset==='function'){try{_ivReset();}catch(_e){}}document.body.style.overflow='';return;}
         if(typeof _msgPanelOpen==='function'&&_msgPanelOpen()){var _mo=document.getElementById('modal');if(!(_mo&&_mo.classList.contains('active'))){closeMessages();return;}}
+        var af=document.getElementById('add-form-overlay');
+        if(af&&af.classList.contains('active')){closeAddForm();return;}
         var ov=document.getElementById('detail-overlay');
         if(ov&&ov.classList.contains('active')){if(typeof closeDetail==='function')closeDetail();return;}
         var bm=document.getElementById('burger-menu');
         if(bm&&bm.style.display==='block'){if(typeof toggleBurgerMenu==='function')toggleBurgerMenu();return;}
     });
     var _modalPrevFocus = null;
+    var _modalDismiss = null;
     var _modalKeyHandler = null;
     function _modalFocusables() {
         var modal = document.getElementById('modal');
@@ -1978,8 +2086,7 @@
             var modal = document.getElementById('modal');
             if (!modal || !modal.classList.contains('active')) return;
             if (e.key === 'Escape') {
-                var sec = modal.querySelector('#modal-actions .btn-secondary');
-                if (sec) { e.preventDefault(); sec.click(); }
+                e.preventDefault(); e.stopPropagation(); _navCancelModal();
             } else if (e.key === 'Tab') {
                 var ff = _modalFocusables();
                 if (!ff.length) return;
@@ -2078,6 +2185,37 @@
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
         else wire();
     })();
+    // Pop-ups, messages and the spinner sit above any full-screen layer that is open, as body.login-on does
+    // for the login screen. The chat button and sync pill sit above detail pages, except the Record Readings
+    // form, where its Save bar is. One observer covers every open/close site.
+    (function _wireLayerObserver(){
+        function on(id){ var e = document.getElementById(id); return !!e && (e.classList.contains('active') || (e.style.display !== '' && e.style.display !== 'none')); }
+        function sync(recs){
+            var b = document.body; if (!b) return;
+            var viewer = on('img-viewer'), detail = on('detail-overlay');
+            (recs || []).forEach(function(r){
+                if (r.target.id === 'img-viewer' && viewer && on('modal')) b.classList.add('viewer-top');
+                else if (r.target.id === 'modal' && on('modal')) b.classList.remove('viewer-top');
+            });
+            if (!viewer) b.classList.remove('viewer-top');
+            b.classList.toggle('viewer-on', viewer);
+            b.classList.toggle('legal-on', on('legal-overlay'));
+            b.classList.toggle('tour-on', on('tour-overlay'));
+            b.classList.toggle('burger-on', on('burger-menu'));
+            b.classList.toggle('detail-on', detail || on('add-form-overlay'));
+            b.classList.toggle('rec-on', detail && !!document.getElementById('rec-savebar'));
+            if (document.querySelector('.toast.show')) _toastPlace();
+            _navSoon();
+        }
+        function wire(){
+            var mo = new MutationObserver(sync);
+            ['img-viewer','legal-overlay','tour-overlay','burger-menu','detail-overlay','add-form-overlay','modal','msg-panel','ann-overlay'].forEach(function(id){ var e = document.getElementById(id); if (e) mo.observe(e, { attributes: true, attributeFilter: ['class', 'style'] }); });
+            var dc = document.getElementById('detail-content'); if (dc) mo.observe(dc, { childList: true });
+            sync();
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', wire);
+        else wire();
+    })();
     function showModal(title, message) {
         return new Promise(resolve => {
             document.getElementById('modal-title').textContent = title;
@@ -2087,6 +2225,7 @@
             document.getElementById('modal').classList.add('active'); _openModalA11y();
             document.getElementById('modal-confirm').onclick = () => { closeModal(); resolve(true); };
             document.querySelector('#modal-actions .btn-secondary').onclick = () => { closeModal(); resolve(false); };
+            _modalDismiss = () => { closeModal(); resolve(false); };
         });
     }
     function showCustomModal(title, bodyHtml, actions) {
@@ -2100,37 +2239,40 @@
                 const btn = document.createElement('button');
                 btn.className = 'btn ' + (a.class || 'btn-secondary');
                 btn.textContent = a.label;
-                btn.onclick = () => { closeModal(); resolve(a.value); };
+                btn.onclick = () => { var _bad = a.check ? a.check() : null; if (_bad) { showToast(_bad, 'error'); return; } closeModal(); resolve(a.value); };
                 actDiv.appendChild(btn);
             });
+            _modalDismiss = () => { closeModal(); resolve(null); };
             document.getElementById('modal').classList.add('active'); _openModalA11y();
         });
     }
-    function closeModal() { document.getElementById('modal').classList.remove('active'); _closeModalA11y(); _trendCleanup(); }
+    function closeModal() { _modalDismiss = null; document.getElementById('modal').classList.remove('active'); _closeModalA11y(); _trendCleanup(); }
     function sanitizeKey(str) { return String(str==null?'':str).replace(/[.#$\/\[\]'"]/g, '_').trim(); }
+    // The 5 MB cap (Firebase storage quota) applies to the shrunk 1200 px JPEG, so a big phone photo still fits.
     function fileToBase64(file) { return new Promise((resolve, reject) => {
-        const _MAX_BYTES = 5 * 1024 * 1024; // 5 MB cap — protects Firebase storage quota
-        if (file.size > _MAX_BYTES) {
-            showToast('Image too large (' + (file.size/1024/1024).toFixed(1) + ' MB) — maximum is 5 MB', 'error');
-            reject(new Error('Image exceeds 5 MB limit')); return;
-        }
+        const _MAX_BYTES = 5 * 1024 * 1024;
+        const _unreadable = () => reject(new Error('This photo couldn\x27t be read. Try a JPG or a screenshot.'));
+        if (file.size > 40 * 1024 * 1024) { reject(new Error('This photo is over 40 MB. Try a smaller photo or a screenshot.')); return; }
         const reader=new FileReader();
         reader.onload=()=>{
             const img=new Image();
             img.onload=()=>{
                 const MAX_WIDTH=1200;
                 let w=img.width, h=img.height;
+                if(!w || !h){ _unreadable(); return; }
                 if(w>MAX_WIDTH){ h=Math.round(h*(MAX_WIDTH/w)); w=MAX_WIDTH; }
                 const canvas=document.createElement('canvas');
                 canvas.width=w; canvas.height=h;
                 const ctx=canvas.getContext('2d');
                 ctx.drawImage(img,0,0,w,h);
-                resolve(canvas.toDataURL('image/jpeg',0.85));
+                const out=canvas.toDataURL('image/jpeg',0.85);
+                if(out.length*0.75 > _MAX_BYTES){ reject(new Error('This photo is still over 5 MB after shrinking. Try a screenshot.')); return; }
+                resolve(out);
             };
-            img.onerror=reject;
+            img.onerror=_unreadable;
             img.src=reader.result;
         };
-        reader.onerror=reject;
+        reader.onerror=_unreadable;
         reader.readAsDataURL(file);
     }); }
     function previewImage(input, imgId) { const file=input.files[0]; if(file){const r=new FileReader();r.onload=e=>{const img=document.getElementById(imgId);img.src=e.target.result;img.style.display='block';};r.readAsDataURL(file);} }
@@ -2798,7 +2940,7 @@
 
     function goRecordThermal(routeNum) {
         // Record form (v1.10): baseline hints, live tint, drafts, sticky save bar, step-through mode
-        if (!checkFirebase()) return;
+        if (!requireWrite() || !checkFirebase()) return;
         var key = sanitizeKey(routeNum);
         _recRouteKey = key; _recRouteNum = routeNum;
         showLoading();
@@ -3575,16 +3717,25 @@
         if (others.length) b += '<label class="ar-tick"><input type="checkbox" id="ar-all"><span>Also the other ' + others.length + ' component' + (others.length === 1 ? '' : 's') + ' on this route</span></label>';
         b += '<label for="ar-note" style="' + LB + '">Note (optional)</label><textarea id="ar-note" rows="2" maxlength="300" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid #d1d5db;border-radius:8px;font-size:14px;"></textarea>';
         b += '<div style="font-size:12px;color:#6b7280;margin-top:8px;">Logged with your name. No reading is changed or deleted, and an admin can undo this from Open Alerts or the route\x27s Thermal History.</div>';
-        var ok = await showCustomModal('Reset alert', b, [{ label: 'Cancel', class: 'btn-secondary', value: false }, { label: 'Reset alert', class: 'btn-primary', value: true }]);
+        function _arRead(){
+            var mEl = document.querySelector('#modal-body input[name="ar-mode"]:checked'), comps = {};
+            document.querySelectorAll('#modal-body .ar-comp').forEach(function(cb){ if (cb.checked && flagged[cb.value] != null) comps[cb.value] = flagged[cb.value]; });
+            var allEl = document.getElementById('ar-all');
+            if (allEl && allEl.checked) others.forEach(function(m){ comps[sanitizeKey(m)] = m; });
+            return { mode: mEl ? mEl.value : '', reason: (document.getElementById('ar-reason') || {}).value || '', note: ((document.getElementById('ar-note') || {}).value || '').trim().slice(0, 300), comps: comps };
+        }
+        function _arProblem(){
+            var r = _arRead(), n = document.getElementById('ar-note');
+            if (n) n.style.borderColor = '';
+            if (!_AR_REASONS[r.mode]) return 'Choose what happened';
+            if (!Object.keys(r.comps).length) return 'Tick at least one component';
+            if (/^Other/.test(r.reason) && !r.note) { if (n) { n.style.borderColor = '#ef4444'; try { n.focus(); } catch(_f){} } return 'Add a note to say what happened'; }
+            return null;
+        }
+        var ok = await showCustomModal('Reset alert', b, [{ label: 'Cancel', class: 'btn-secondary', value: false }, { label: 'Reset alert', class: 'btn-primary', value: true, check: _arProblem }]);
         if (!ok) return;
-        var mEl = document.querySelector('#modal-body input[name="ar-mode"]:checked'), mode = mEl ? mEl.value : '';
-        var reason = (document.getElementById('ar-reason') || {}).value || '', note = ((document.getElementById('ar-note') || {}).value || '').trim().slice(0, 300), comps = {};
-        document.querySelectorAll('#modal-body .ar-comp').forEach(function(cb){ if (cb.checked && flagged[cb.value] != null) comps[cb.value] = flagged[cb.value]; });
-        var allEl = document.getElementById('ar-all');
-        if (allEl && allEl.checked) others.forEach(function(m){ comps[sanitizeKey(m)] = m; });
-        if (!_AR_REASONS[mode]){ showToast('Choose what happened', 'error'); return; }
-        if (!Object.keys(comps).length){ showToast('Tick at least one component', 'error'); return; }
-        if (/^Other/.test(reason)){ if (!note){ showToast('Add a note to say what happened', 'error'); return; } reason = 'Other'; }
+        var _ar = _arRead(), mode = _ar.mode, reason = _ar.reason, note = _ar.note, comps = _ar.comps;
+        if (/^Other/.test(reason)) reason = 'Other';
         if (!requireAdmin()) return;
         var rec = { mode: mode, at: new Date().toISOString(), by: currentUser || 'Unknown', reason: reason, readingKey: rr.readingKey || '', readingAt: rr.when || '', comps: comps };
         if (note) rec.note = note;
@@ -5044,7 +5195,7 @@
             h+='<div class="work-scada" data-imgtype="equipment" data-imgkey="'+escapeHtml(eqK)+'" data-canadd="1" style="flex:0 0 auto;"></div>';
             h+='</div>';
             h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">';
-            h+='<button type="button" onclick="event.stopPropagation();removePmBatchItem(\x27'+key+'\x27,\x27'+ik+'\x27)" style="background:none;border:none;color:#dc2626;font-size:11px;font-weight:600;cursor:pointer;padding:4px 2px;">\u00d7 Remove</button>';
+            h+='<button type="button" onclick="event.stopPropagation();removePmBatchItem(\x27'+key+'\x27,\x27'+ik+'\x27)" style="background:none;border:none;color:#dc2626;font-size:11px;font-weight:600;cursor:pointer;padding:4px 8px;min-height:44px;min-width:44px;">\u00d7 Remove</button>';
             h+='<div style="display:flex;align-items:center;gap:10px;">';
             h+='<span style="font-size:12px;font-weight:600;color:'+(idone?'#10b981':'#6b7280')+';">'+(idone?'Completed':'Mark complete')+'</span>';
             h+='<label onclick="event.stopPropagation();" style="position:relative;display:inline-block;width:50px;height:26px;cursor:pointer;flex:0 0 auto;">';
@@ -5152,7 +5303,7 @@
         }catch(e){showToast('Error: '+(e.message||e),'error');}
     }
     async function togglePmItemDone(jobKey,itemKey,isDone){
-        if(!requireWrite())return;
+        if(!requireWrite()){loadWorkAssigned();return;}
         if(!checkFirebase())return;
         try{
             var base='workAssigned/'+jobKey+'/items/'+itemKey;
@@ -5172,7 +5323,7 @@
             logAudit('pmItemDone','job',jobKey,{item:itemKey,done:isDone});
             if(_becameDone)logAudit('completeJob','job',jobKey,{pmBatch:true});
             loadWorkAssigned();
-        }catch(e){showToast('Error: '+(e.message||e),'error');}
+        }catch(e){showToast('Error: '+(e.message||e),'error');loadWorkAssigned();}
     }
     async function savePmItemNote(jobKey,itemKey,inputEl){
         if(!requireWrite())return;
@@ -5697,7 +5848,7 @@
         login=String(login||currentUser||'').toLowerCase(); data=data||_waData||{};
         if(!sigs||!sigs.length||!login)return null;
         var ks=Object.keys(data);
-        for(var i=0;i<ks.length;i++){ var k=ks[i]; if(k===exceptKey)continue; var j=data[k]; if(!_isMineFor(j,login))continue;
+        for(var i=0;i<ks.length;i++){ var k=ks[i]; if(k===exceptKey)continue; var j=data[k]; if(!_isMineFor(j,login)||(j&&j.status==='done'))continue;
             var js=_jobSigs(j); for(var s=0;s<sigs.length;s++){ if(js.indexOf(sigs[s])>=0)return {key:k,job:j,sig:sigs[s],name:_sigName(j,sigs[s])}; } }
         return null;
     }
@@ -5787,7 +5938,8 @@
         db.ref('workAssigned').on('value', async function(snap){ try {
             const container=document.getElementById('work-list');const data=snap.val();
             _waData = data || {};
-            if(_dragSortActive)return;
+            if(_dragSortActive){ _waMissed=true; return; }
+            _waMissed=false;
             try{await getEquipmentCache();}catch(_ec){}
             if(!data){container.innerHTML='<div class="empty-state">No jobs assigned yet</div>';updateWorkCount();return;}
             // Filter to current user's work (owned OR accepted shares); collect pending invites.
@@ -5805,8 +5957,8 @@
                 if(!item||!item.workType)return;
                 var _isOverdue=item.status!=='done'&&_jobSchedTs(item)&&_jobSchedTs(item)<_workCutoff.getTime();
                 var _amOwner=(item.assignedTo||'').toLowerCase()===currentUser.toLowerCase();
-                if(item.pmGroup){ html+=renderPmBatchCard(key,item,_isOverdue,_amOwner); return; }
-                html+='<div class="work-card'+(item.status==='done'?' done':'')+(_isOverdue?' overdue':'')+'" onclick="expandWorkCard(this)" data-key="'+key+'" data-status="'+escapeHtml(item.status||'pending')+'">';
+                if(item.pmGroup){ html+=renderPmBatchCard(key,item,_isOverdue,_amOwner).replace(' data-key="', ' data-day="'+_dayKey(item)+'" data-key="'); return; }
+                html+='<div class="work-card'+(item.status==='done'?' done':'')+(_isOverdue?' overdue':'')+'" onclick="expandWorkCard(this)" data-day="'+_dayKey(item)+'" data-key="'+key+'" data-status="'+escapeHtml(item.status||'pending')+'">';
                 if(item.status!=='done')html+='<div class="job-drag-handle drag-handle" title="Drag to reorder" aria-label="Drag to reorder job" onclick="event.stopPropagation();">\u2630</div>';
                 var _wsType=(item.workType==='CBM'&&item.routeNumber)?'route':'equipment';
                 var _wsKey=_wsType==='route'?sanitizeKey(item.routeNumber):sanitizeKey(item.equipment||'');
@@ -5954,9 +6106,13 @@
             dl.innerHTML=filtered.map(function(r){return '<option value="'+escapeHtml(String(r.routeNumber))+'">'+escapeHtml(String(r.notes||r.type||''))+'</option>';}).join('');
         } catch(e){}
     }
+    var _savingWork = false;
     async function saveWork(){
+        if (_savingWork) { showToast('Still saving the job - please wait.', 'info'); return; }
+        _savingWork = true;
         try { await _saveWorkInner(); }
         catch(e){ hideLoading(); console.error('saveWork', e); showToast('Could not save the job: ' + (e && e.message ? e.message : e), 'error'); }
+        finally { _savingWork = false; }
     }
     async function _saveWorkInner(){ if(!requireWrite())return;
         if(!checkFirebase())return;
@@ -6065,9 +6221,16 @@
         }
     }
     async function deleteWork(key){ if(!requireWrite())return;
-        const confirmed=await showModal('Delete Job','Remove this job from your job list?');
+        var _j=(_waData&&_waData[key])||null;
+        if(!_j){ try{ _j=((await getWorkAssignedData())||{})[key]||null; }catch(_e){} }
+        var _sw=(_j&&_j.sharedWith)?Object.keys(_j.sharedWith).filter(function(u){ var v=_j.sharedWith[u]; return v===true||v==='pending'; }):[];
+        var _msg=_sw.length?('This job is shared. Removing it also removes it for '+_sw.join(', ')+', with their notes and ticks.'):'Remove this job from your job list?';
+        const confirmed=await showModal(_sw.length?'Remove for everyone?':'Delete Job',_msg);
         if(!confirmed)return;
-        await db.ref('workAssigned/'+key).remove();logAudit('removeJob','job',key,null);showToast('Job removed');
+        if(!checkFirebase())return;
+        try{
+            await db.ref('workAssigned/'+key).remove();logAudit('removeJob','job',key,_sw.length?{sharedWith:_sw}:null);showToast('Job removed');
+        }catch(e){ showToast('Could not remove the job: '+(e&&e.message?e.message:'error'),'error'); }
     }
     async function editWork(key){
         if(!checkFirebase())return;
@@ -6197,7 +6360,7 @@
             var snap=await db.ref(refPath).once('value');var data=snap.val();
             if(!data){hideLoading();showToast('Item not found','error');return;}
             var title='',html='<div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">';
-            html+='<button class="btn btn-primary btn-sm" onclick="detailEdit(\x27'+type+'\x27,\x27'+key+'\x27)">Edit</button>';
+            html+='<button class="btn btn-primary btn-sm pending-hide" onclick="detailEdit(\x27'+type+'\x27,\x27'+key+'\x27)">Edit</button>';
             // Delete button moved to bottom of page
             var _waAll = await getWorkAssignedData();
             var _itemName = data.conveyorNumber||data.routeNumber||data.apn||'';
@@ -6235,7 +6398,7 @@
                 var _fleet=_carrRange(data)?_fleetLinked(allParts,await getEquipmentCache(),data.conveyorNumber):null;   // trains: one combined list of every carrier's and train's parts
                 var eqParts=_fleet?_fleet.rows.map(function(r){return [r.k,r.p];}):Object.entries(allParts).filter(([k,p])=>_convArr(p.conveyors).indexOf(data.conveyorNumber)>=0);
                 var _replP=(eqParts.length>0&&!_carrRange(data))?_replLoad(data.conveyorNumber):null;   // trains: the Carriers card shows replacements per carrier instead
-                html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Linked Parts <button class="btn btn-sm" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkPartPopup(\x27'+escapeAttrArg(data.conveyorNumber)+'\x27)">+ Link Part</button></h2>';
+                html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Linked Parts <button class="btn btn-sm pending-hide" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkPartPopup(\x27'+escapeAttrArg(data.conveyorNumber)+'\x27)">+ Link Part</button></h2>';
                 if(_fleet&&eqParts.length>0)html+='<p class="fleet-note" style="font-size:12px;color:#6b7280;margin:0 0 10px;">Every part booked on any carrier, on any train. Every CARR page shows this same list. Carriers = how many of the '+_fleet.nCarr+' carriers it is linked on. Tap a carrier below to see its own parts.</p>';
                 if(eqParts.length>0){
                     var _lpCols=_fleet?['Observations','Class','APN','Bin','Description','Qty','Carriers','Criticality']:['Observations','Class','APN','Bin','Description','Qty','Criticality'];
@@ -6336,7 +6499,7 @@
                 // Linked Positions card
                 var _eqc=await _pEqcP;
                 var conveyors=data.conveyors||(data.conveyorNumber?[data.conveyorNumber]:[]);
-                html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Linked Positions ('+conveyors.length+') <button class="btn btn-sm" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkPositionPopup(\x27'+key+'\x27)">+ Link Position</button></h2>';
+                html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Linked Positions ('+conveyors.length+') <button class="btn btn-sm pending-hide" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkPositionPopup(\x27'+key+'\x27)">+ Link Position</button></h2>';
                 if(conveyors.length>0){
                     if(conveyors.length>1){ html+='<input class="col-filter" style="width:100%;margin-bottom:8px;padding:6px 8px;font-size:12px;" placeholder="Filter positions..." oninput="filterPosChips(this)">'; }
                     html+='<div id="lp-chip-box" style="display:flex;flex-wrap:wrap;gap:8px;">';
@@ -6352,7 +6515,7 @@
                     var _comps=data.components||{};
                     var _cKeys=Object.keys(_comps);
                     var _pcache=await _pPcP;
-                    html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Repair Kit ('+_cKeys.length+') <button class="btn btn-sm" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkComponentPopup(\x27'+key+'\x27)">+ Link Part</button></h2>';
+                    html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Repair Kit ('+_cKeys.length+') <button class="btn btn-sm pending-hide" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkComponentPopup(\x27'+key+'\x27)">+ Link Part</button></h2>';
                     if(_cKeys.length>0){
                         html+='<table id="rk-table" style="width:100%;font-size:13px;border-collapse:collapse;"><thead><tr style="background:#f8fafc;"><th onclick="sortTable(\x27rk-table\x27,0)" style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;cursor:pointer;user-select:none;" title="Sort" role="button" tabindex="0" aria-sort="none">APN <span class="sort-ind" aria-hidden="true" style="opacity:0.35;font-size:0.85em;margin-left:3px;">&#8645;</span></th><th onclick="sortTable(\x27rk-table\x27,1)" style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;cursor:pointer;user-select:none;" title="Sort" role="button" tabindex="0" aria-sort="none">Class <span class="sort-ind" aria-hidden="true" style="opacity:0.35;font-size:0.85em;margin-left:3px;">&#8645;</span></th><th data-sort="bin" onclick="sortTable(\x27rk-table\x27,2)" style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;cursor:pointer;user-select:none;" title="Sort" role="button" tabindex="0" aria-sort="none">Bin <span class="sort-ind" aria-hidden="true" style="opacity:0.35;font-size:0.85em;margin-left:3px;">&#8645;</span></th><th onclick="sortTable(\x27rk-table\x27,3)" style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;cursor:pointer;user-select:none;" title="Sort" role="button" tabindex="0" aria-sort="none">Qty/repair <span class="sort-ind" aria-hidden="true" style="opacity:0.35;font-size:0.85em;margin-left:3px;">&#8645;</span></th><th onclick="sortTable(\x27rk-table\x27,4)" style="text-align:left;padding:6px;border-bottom:1px solid #e2e8f0;cursor:pointer;user-select:none;" title="Sort" role="button" tabindex="0" aria-sort="none">Description <span class="sort-ind" aria-hidden="true" style="opacity:0.35;font-size:0.85em;margin-left:3px;">&#8645;</span></th><th style="padding:6px;border-bottom:1px solid #e2e8f0;"></th></tr><tr class="filter-row"><td><input class="col-filter" data-col="0" oninput="filterPartsTable(\x27rk-table\x27)" aria-label="Filter by APN" placeholder="APN"></td><td><input class="col-filter" data-col="1" oninput="filterPartsTable(\x27rk-table\x27)" aria-label="Filter by Class" placeholder="Class"></td><td><input class="col-filter" data-col="2" oninput="filterPartsTable(\x27rk-table\x27)" aria-label="Filter by Bin" placeholder="Bin"></td><td><input class="col-filter" data-col="3" oninput="filterPartsTable(\x27rk-table\x27)" aria-label="Filter by Qty" placeholder="Qty"></td><td><input class="col-filter" data-col="4" oninput="filterPartsTable(\x27rk-table\x27)" aria-label="Filter by Description" placeholder="Description"></td><td></td></tr></thead><tbody>';
                         _cKeys.sort();
@@ -6437,7 +6600,6 @@
             
             document.getElementById('detail-content').innerHTML=html;
             document.getElementById('detail-overlay').classList.add('active');
-            history.pushState({view:'detail',type:type,key:key}, '', '#detail/'+type+'/'+key);
             // Render notes section
             var notesType = type === 'equipment' ? 'equipment' : (type === 'route' ? 'routes' : 'parts');
             var detailEl = document.getElementById('detail-content');
@@ -6632,10 +6794,10 @@
             // Danger Zone (all types)
             if(_isAdmin){ html += '<div style="margin-top:40px;padding:20px;border:2px solid #fca5a5;border-radius:10px;background:#fef2f2;">';
             html += '<h3 style="color:#dc2626;font-size:14px;margin-bottom:8px;">\u26A0\uFE0F Danger Zone</h3>';
-            html += '<p style="font-size:12px;color:#6b7280;margin-bottom:12px;">This action cannot be undone. Type <strong>DELETE</strong> to confirm.</p>';
+            html += '<p style="font-size:12px;color:#6b7280;margin-bottom:12px;">It moves to Recently Deleted (in the menu), where an admin can restore it for 7 days. Type <strong>DELETE</strong> to confirm.</p>';
             html += '<div style="display:flex;gap:8px;align-items:center;">';
             html += '<input type="text" id="delete-confirm-input" placeholder="Type DELETE" style="padding:8px 12px;border:1px solid #fca5a5;border-radius:6px;font-size:13px;flex:1;">';
-            html += '<button class="btn btn-danger btn-sm" onclick="confirmDetailDelete(\x27' + type + '\x27,\x27' + escapeAttrArg(key) + '\x27)" style="white-space:nowrap;">Delete Permanently</button>';
+            html += '<button class="btn btn-danger btn-sm" onclick="confirmDetailDelete(\x27' + type + '\x27,\x27' + escapeAttrArg(key) + '\x27)" style="white-space:nowrap;min-height:44px;">Delete</button>';
             html += '</div></div>'; } 
             
             html += '</div>';
@@ -6845,8 +7007,8 @@
     var _pbAll=[],_pbFiltered=[],_pbPage=0,PB_PAGE=100;
     function pbRow(r){
         var cc=critFg(r.crit);
-        return '<tr>'+
-            '<td><a class="search-link" href="#" onclick="openDetail(\x27part\x27,\x27'+escapeAttrArg(r.k)+'\x27);return false;">'+escapeHtml(r.apn)+'</a></td>'+
+        return '<tr onclick="openDetail(\x27part\x27,\x27'+escapeAttrArg(r.k)+'\x27)" style="cursor:pointer;">'+
+            '<td><a class="search-link" href="#" onclick="event.stopPropagation();openDetail(\x27part\x27,\x27'+escapeAttrArg(r.k)+'\x27);return false;">'+escapeHtml(r.apn)+'</a></td>'+
             '<td style="font-size:12px;color:#4b5563;">'+escapeHtml(r.desc)+'</td>'+
             '<td><span style="font-size:11px;padding:1px 6px;background:#eff6ff;color:#1d4ed8;border-radius:8px;">'+escapeHtml(r.cls)+'</span></td>'+
             '<td style="font-weight:600;">'+escapeHtml(r.bin)+'</td>'+
@@ -7133,7 +7295,7 @@ function liveSearchSuggest(query,scope){
                 +'</div>';
             document.body.appendChild(overlay);
         }
-        overlay.style.display='flex';
+        overlay.style.display='flex'; _navSoon();
         var video=document.getElementById('qr-video'),status=document.getElementById('qr-scan-status');
         if(status)status.textContent='Starting camera...';
         _scanActive=true;_scanTorchOn=false;
@@ -7242,6 +7404,7 @@ function liveSearchSuggest(query,scope){
         var tb=document.getElementById('qr-torch-btn');if(tb){tb.style.display='none';tb.textContent='🔦 Torch';tb.style.background='';tb.style.color='';}
         var video=document.getElementById('qr-video');if(video){try{video.pause();}catch(e){}video.srcObject=null;}
         var overlay=document.getElementById('qr-scanner-overlay');if(overlay)overlay.style.display='none';
+        _navSoon();
     }
     // ============================================================
     // ACTIVITY LOG
@@ -7499,10 +7662,10 @@ function liveSearchSuggest(query,scope){
                 var role=normalizeRole(u.role);
                 var needsReview=u.reviewed===false;
                 html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;'+(needsReview?'background:#fef2f2;':'')+'">';
-                html+='<div><strong>'+lid+'</strong>';
+                html+='<div><strong>'+lid+'</strong>'+(uid===currentUid?' <span style="font-size:11px;color:#6b7280;">(you - another admin can change your role)</span>':'');
                 if(needsReview)html+=' <span style="font-size:11px;color:#ef4444;font-weight:600;">NEW - needs review</span>';
                 html+='</div><div style="display:flex;gap:6px;align-items:center;">';
-                html+='<select onchange="changeUserRole(\x27'+uid+'\x27,this.value)" style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;">';
+                html+='<select onchange="changeUserRole(\x27'+uid+'\x27,this.value)"'+(uid===currentUid?' disabled title="You can\x27t change your own role. Ask another admin."':'')+' style="padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;min-height:44px;">';
                 ['technician','admin'].forEach(function(r){html+='<option value="'+r+'"'+(r===role?' selected':'')+'>'+r+'</option>';});
                 html+='</select>';
                 if(needsReview)html+='<button class="btn btn-secondary btn-sm" onclick="markUserReviewed(\x27'+uid+'\x27)">Mark reviewed</button>';
@@ -7520,8 +7683,14 @@ function liveSearchSuggest(query,scope){
         if(!requireAdmin())return;
         if(!checkFirebase())return;
         if(['technician','admin'].indexOf(role)<0)return;
+        if(uid===currentUid&&role!=='admin'){ showToast('You can\x27t remove your own admin access. Ask another admin to do it.','error'); await openUsersScreen(); return; }
         showLoading();
         try {
+            if(role!=='admin'){
+                var _us=(await db.ref('users').once('value')).val()||{};
+                var _admins=Object.keys(_us).filter(function(k){ var x=_us[k]; return x&&x.status!=='removed'&&normalizeRole(x.role)==='admin'; });
+                if(_admins.indexOf(uid)>=0&&_admins.length<=1){ hideLoading(); showToast('This is the last admin. Make someone else an admin first.','error'); await openUsersScreen(); return; }
+            }
             await db.ref('users/'+uid+'/role').set(role);
             await db.ref('users/'+uid+'/reviewed').set(true);
             logAudit('roleChange','user',uid,{role:role});showToast('Role updated to '+role,'success');
@@ -7597,14 +7766,14 @@ function liveSearchSuggest(query,scope){
                 Object.entries(items).forEach(function([k,v]){
                     hasItems=true;
                     var deletedAt=v.deletedAt?new Date(v.deletedAt).toLocaleDateString():'Unknown';
-                    var label=v.conveyorNumber||v.apn||v.routeNumber||k;
+                    var label=v.conveyorNumber||v.apn||v.routeNumber||v._origKey||k;
                     var typeLabel=col==='equipment'?'Position':col==='parts'?'Part':'Route';
-                    html+='<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;">';
-                    html+='<div><span style="font-size:11px;padding:1px 6px;border-radius:8px;background:#f3f4f6;color:#374151;margin-right:6px;">'+typeLabel+'</span>';
+                    html+='<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;">';
+                    html+='<div style="min-width:0;flex:1 1 200px;overflow-wrap:anywhere;"><span style="font-size:11px;padding:1px 6px;border-radius:8px;background:#f3f4f6;color:#374151;margin-right:6px;">'+typeLabel+'</span>';
                     html+='<strong>'+escapeHtml(label)+'</strong><span style="font-size:11px;color:#6b7280;margin-left:8px;">Deleted: '+deletedAt+'</span></div>';
-                    html+='<div style="display:flex;gap:6px;">';
-                    html+='<button class="btn btn-secondary btn-sm" onclick="restoreTrashItem(\x27'+col+'\x27,\x27'+k+'\x27)">Restore</button>';
-                    html+='<button class="btn btn-danger btn-sm" onclick="permanentDeleteTrashItem(\x27'+col+'\x27,\x27'+k+'\x27)">Delete Forever</button>';
+                    html+='<div style="display:flex;gap:6px;flex:0 0 auto;">';
+                    html+='<button class="btn btn-secondary btn-sm" style="min-height:44px;" onclick="restoreTrashItem(\x27'+col+'\x27,\x27'+escapeAttrArg(k)+'\x27)">Restore</button>';
+                    html+='<button class="btn btn-danger btn-sm" style="min-height:44px;" onclick="permanentDeleteTrashItem(\x27'+col+'\x27,\x27'+escapeAttrArg(k)+'\x27)">Delete Forever</button>';
                     html+='</div></div>';
                 });
             });
@@ -7621,10 +7790,30 @@ function liveSearchSuggest(query,scope){
         try {
             var snap=await db.ref('trash/'+col+'/'+key).once('value');var data=snap.val();
             if(!data){showToast('Item not found','error');hideLoading();return;}
-            delete data.deletedAt;
-            await db.ref(col+'/'+key).set(data);await db.ref('trash/'+col+'/'+key).remove();
+            var target=data._origKey||key, kits=data._kitRefs||null;
+            delete data.deletedAt; delete data._origKey; delete data._kitRefs;
+            var _ex=await db.ref(col+'/'+target).once('value');
+            if(_ex.exists()){
+                hideLoading();
+                if(!(await showModal('Replace the current one?','A record with this ID was added again after this copy was deleted. Restoring replaces the current record with the deleted copy.')))return;
+                showLoading();
+            }
+            await db.ref(col+'/'+target).set(data);await db.ref('trash/'+col+'/'+key).remove();
+            var kitN=0, kitGone=0;
+            if(col==='parts'&&kits){
+                var _ku={};
+                for(var _pk of Object.keys(kits)){
+                    var _pa=await db.ref('parts/'+_pk+'/apn').once('value');
+                    if(_pa.exists()){_ku[_pk+'/components/'+target]=kits[_pk];kitN++;}else kitGone++;
+                }
+                if(kitN)await db.ref('parts').update(_ku);
+            }
             if(col==='equipment')invalidateEquipmentCache();else if(col==='parts')invalidatePartsCache();else if(col==='routes')invalidateRoutesCache();
-            logAudit('restore',col,key,null);showToast('Restored!','success');openRecentlyDeleted();
+            logAudit('restore',col,target,kitN||kitGone?{kits:kitN,kitsGone:kitGone}:null);
+            var _rm='Restored!';
+            if(kitN)_rm='Restored, and put back in '+kitN+' Repair Kit'+(kitN===1?'':'s')+'.';
+            if(kitGone)_rm+=' '+kitGone+' Repair Kit'+(kitGone===1?' it was in has':'s it was in have')+' since been deleted.';
+            showToast(_rm,'success');openRecentlyDeleted();
         }catch(e){hideLoading();showToast('Error: '+e.message,'error');}
         hideLoading();
     }
@@ -7862,11 +8051,21 @@ function liveSearchSuggest(query,scope){
         return true;
     }
 
+    function _noteInputHtml(entityType, entityKey){
+        return '<div class="note-input-area"><input type="text" id="note-input-' + entityKey + '" placeholder="Add a note..." style="flex:1;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" onkeyup="if(event.key===\x27Enter\x27)submitNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27)">'
+            + '<button class="btn btn-primary btn-sm" onclick="submitNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27)">Add</button></div>';
+    }
+    // editing unlocked while a page is open (email confirmed, or approved by an admin)
+    function _unlockNotesInput(){
+        if (!canWrite()) return;
+        [].slice.call(document.querySelectorAll('.notes-locked')).forEach(function(p){ p.outerHTML = _noteInputHtml(p.getAttribute('data-type'), p.getAttribute('data-key')); });
+    }
     async function renderNotesSection(entityType, entityKey, container) {
         var html = '<div class="notes-section"><h3>Notes</h3>';
         if (canWrite()) {
-            html += '<div class="note-input-area"><input type="text" id="note-input-' + entityKey + '" placeholder="Add a note..." style="flex:1;padding:8px 12px;border:1px solid #d1d5db;border-radius:6px;font-size:13px;" onkeyup="if(event.key===\x27Enter\x27)submitNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27)">';
-            html += '<button class="btn btn-primary btn-sm" onclick="submitNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27)">Add</button></div>';
+            html += _noteInputHtml(entityType, entityKey);
+        } else if (currentRole === 'technician') {
+            html += '<p class="notes-locked" data-type="' + escapeHtml(entityType) + '" data-key="' + escapeHtml(entityKey) + '" style="font-size:12px;color:#92400e;margin:4px 0 8px;">Confirm your email to add notes. <button type="button" class="btn btn-secondary btn-sm" style="min-height:44px;margin-left:6px;" onclick="resendConfirmation()">Resend link</button></p>';
         }
         html += '<div id="notes-list-' + entityKey + '"></div></div>';
         container.innerHTML += html;
@@ -7885,7 +8084,7 @@ function liveSearchSuggest(query,scope){
             if (note.editedAt) html += ' (edited)';
             html += '</div>';
             html += '<div class="note-text">' + escapeHtml(note.text) + '</div>';
-            if (note.author === currentUser) {
+            if (note.author === currentUser || isAdmin()) {
                 html += '<div class="note-actions">';
                 html += '<button class="btn btn-secondary btn-sm" onclick="promptEditNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27,\x27' + note.id + '\x27,\x27' + escapeAttrArg(note.text) + '\x27)">Edit</button>';
                 html += '<button class="btn btn-danger btn-sm" onclick="promptDeleteNote(\x27' + entityType + '\x27,\x27' + entityKey + '\x27,\x27' + note.id + '\x27)">Delete</button>';
@@ -7896,13 +8095,19 @@ function liveSearchSuggest(query,scope){
         el.innerHTML = html;
     }
 
+    var _noteSaving = {};
     async function submitNote(entityType, entityKey) {
         var input = document.getElementById('note-input-' + entityKey);
         if (!input || !input.value.trim()) return;
-        await addNote(entityType, entityKey, input.value);
-        input.value = '';
-        refreshNotesList(entityType, entityKey);
-        showToast('Note added!');
+        if (_noteSaving[entityKey]) { showToast('Still saving the note - please wait.', 'info'); return; }
+        _noteSaving[entityKey] = true;
+        try {
+            if (!(await addNote(entityType, entityKey, input.value))) return;
+            input.value = '';
+            refreshNotesList(entityType, entityKey);
+            showToast('Note added!');
+        } catch(e) { console.error('submitNote', e); showToast('Note not saved - check your signal and try again.', 'error'); }
+        finally { delete _noteSaving[entityKey]; }
     }
 
     async function promptEditNote(entityType, entityKey, noteId, currentText) { if(!requireWrite())return;
@@ -8220,6 +8425,7 @@ function liveSearchSuggest(query,scope){
     // Shared across every initPointerSort instance: blocks the workAssigned realtime
     // re-render (loadWorkAssigned) while a drag is in progress so a tick cannot revert the DOM.
     var _dragSortActive = false;
+    var _waMissed = false;
     var DRAG_LOOP_GUARD = 60, DRAG_SCROLL_ZONE = 70, DRAG_MAX_SCROLL = 22, DRAG_CLICK_SUPPRESS_MS = 400;
     function initPointerSort(opts){
         var container = typeof opts.container==='string' ? document.querySelector(opts.container) : opts.container;
@@ -8233,7 +8439,7 @@ function liveSearchSuggest(query,scope){
         function sib(el, dir){
             var n = dir>0 ? el.nextElementSibling : el.previousElementSibling;
             while(n && !(n.matches && n.matches(itemSel))) n = dir>0 ? n.nextElementSibling : n.previousElementSibling;
-            return (n && canMove(n)) ? n : null;
+            return (n && canMove(n, dragged)) ? n : null;
         }
         function evaluate(y){
             if(!dragged) return;
@@ -8252,7 +8458,7 @@ function liveSearchSuggest(query,scope){
             var handle=e.target.closest ? e.target.closest(handleSel) : null;
             if(!handle || !container.contains(handle)) return;
             var item=handle.closest(itemSel);
-            if(!item || !canMove(item)) return;
+            if(!item || !canMove(item, null)) return;
             dragged=item; moved=false; lastY=e.clientY; scrollSpeed=0; activeHandle=handle;
             item.classList.add('drag-sorting');
             _dragSortActive=true;
@@ -8283,13 +8489,15 @@ function liveSearchSuggest(query,scope){
                 setTimeout(function(){ container.removeEventListener('click', sup, true); }, DRAG_CLICK_SUPPRESS_MS);
                 try{ onDrop(); }catch(err){ console.warn('pointer sort onDrop failed', err); }
             }
+            // A job-list update that arrived mid-drag was skipped: re-read it once the order save has gone
+            if(_waMissed) setTimeout(function(){ if(_waMissed && !_dragSortActive) loadWorkAssigned(); }, wasMoved ? SAVE_ORDER_DEBOUNCE_MS + 1200 : 0);
         }
         container.addEventListener('pointerup', end);
         container.addEventListener('pointercancel', end);
     }
     function initJobPointerSort(){
         initPointerSort({ container:'#work-list', itemSel:'.work-card', handleSel:'.job-drag-handle',
-            canMove:function(c){ return c.getAttribute('data-status')!=='done'; },
+            canMove:function(c, d){ return c.getAttribute('data-status')!=='done' && (!d || c.getAttribute('data-day')===d.getAttribute('data-day')); },
             onDrop:function(){ saveJobOrder(); } });
     }
     function initWalkPointerSort(){
@@ -8343,23 +8551,31 @@ function liveSearchSuggest(query,scope){
         bodyHtml += '<p style="font-size:12px;color:#6b7280;margin-bottom:8px;">Permanently delete this reading. Cannot be undone.</p>';
         bodyHtml += '<button class="btn btn-danger btn-sm" onclick="deleteThermalReading(\''+routeKey+'\',\''+readingKey+'\')">Delete This Reading</button>';
         bodyHtml += '</div>';
+        var _same = function(a, b){ var ka = Object.keys(a).sort(), kb = Object.keys(b).sort(); if (ka.join('|') !== kb.join('|')) return false; return ka.every(function(k){ return a[k] === b[k]; }); };
+        function _collectEdit(){
+            var r = { nv: {}, na: {}, nl: Object.assign({}, _lb0), bad: null, badEl: null };
+            components.forEach(function(c, ci) {
+                var el = document.getElementById('tr-edit-' + ci), cb = document.getElementById('tr-amb-' + ci);
+                if (el) el.style.borderColor = '';
+                var _v = el ? String(el.value == null ? '' : el.value).trim() : '';
+                if (cb && cb.checked) { r.na[c] = true; r.nl[c] = _dispOf[c]; return; }
+                if (_v !== '') { var _n = validTemp(_v); if (_n === null) { if (!r.bad) { r.bad = _dispOf[c]; r.badEl = el; } } else { r.nv[c] = _n; r.nl[c] = _dispOf[c]; } }
+            });
+            return r;
+        }
+        function _editProblem(){
+            var r = _collectEdit();
+            if (r.bad) { if (r.badEl) { r.badEl.style.borderColor = '#ef4444'; try { r.badEl.focus(); } catch(_f){} } return _badTempMsg(r.bad); }
+            if (_same(r.nv, _rd0) && _same(r.na, _am0)) return 'No changes made. Change a value, or tap Cancel.';
+            if (!Object.keys(r.nv).length && !Object.keys(r.na).length) return 'Enter at least one reading (or tick Ambient). To remove the whole visit, use Delete This Reading.';
+            return null;
+        }
         var result = await showCustomModal('Edit Reading', bodyHtml, [
             {label:'Cancel', class:'btn-secondary', value:'cancel'},
-            {label:'Save Changes', class:'btn-primary', value:'save'}
+            {label:'Save Changes', class:'btn-primary', value:'save', check:_editProblem}
         ]);
         if (result !== 'save') return;
-        var newValues = {}, newAmb = {}, newLabels = Object.assign({}, _lb0);
-        var _editBad = null;
-        components.forEach(function(c, ci) {
-            var el = document.getElementById('tr-edit-' + ci), cb = document.getElementById('tr-amb-' + ci);
-            var _v = el ? String(el.value == null ? '' : el.value).trim() : '';
-            if (cb && cb.checked) { newAmb[c] = true; newLabels[c] = _dispOf[c]; return; }
-            if (_v !== '') { var _n = validTemp(_v); if (_n === null) { if (!_editBad) _editBad = _dispOf[c]; } else { newValues[c] = _n; newLabels[c] = _dispOf[c]; } }
-        });
-        if (_editBad) { showToast(_badTempMsg(_editBad), 'error'); return; }
-        var _same = function(a, b){ var ka = Object.keys(a).sort(), kb = Object.keys(b).sort(); if (ka.join('|') !== kb.join('|')) return false; return ka.every(function(k){ return a[k] === b[k]; }); };
-        if (_same(newValues, _rd0) && _same(newAmb, _am0)) { showToast('No changes made'); return; }
-        if (!Object.keys(newValues).length && !Object.keys(newAmb).length) { showToast('Enter at least one reading (or tick Ambient). To remove the whole visit, use Delete This Reading.', 'error'); return; }
+        var _ed = _collectEdit(), newValues = _ed.nv, newAmb = _ed.na, newLabels = _ed.nl;
         Object.keys(newLabels).forEach(function(k){ if (newValues[k] == null && !newAmb[k]) delete newLabels[k]; });
         showLoading();
         try {
@@ -8401,7 +8617,7 @@ function liveSearchSuggest(query,scope){
         }
         // Double confirmation with modal
         var label = type === 'route' ? 'route' : (type === 'equipment' ? 'equipment' : 'part');
-        var confirmed = await showModal('Final Confirmation', 'Are you ABSOLUTELY SURE you want to permanently delete this ' + label + '? This cannot be undone.');
+        var confirmed = await showModal('Delete this ' + label + '?', 'It disappears from the app for everyone straight away. An admin can restore it from Recently Deleted for 7 days, then it is gone for good.');
         if (!confirmed) return;
         // Proceed with deletion
         showLoading();
@@ -8412,21 +8628,30 @@ function liveSearchSuggest(query,scope){
             else if (type === 'part') refPath = 'parts/' + key;
             var _cddSnap = await db.ref(refPath).once('value'); var _cddData = _cddSnap.val();
             var _cddCol = type === 'part' ? 'parts' : (type === 'route' ? 'routes' : 'equipment');
-            if (_cddData) await db.ref('trash/' + _cddCol + '/' + key).set({...(_cddData), deletedAt: new Date().toISOString()});
-            await db.ref(refPath).remove();
+            // A part's Repair Kit places go into the trash copy too, so Restore can put them back
+            var _casc={}, _kitRefs={};
             if(type==='part'){
                 try{
                     var _allP=await getPartsCache();
-                    var _casc={};
                     Object.keys(_allP).forEach(function(_pk){
                         var _pc=_allP[_pk]&&_allP[_pk].components;
-                        if(_pc&&Object.prototype.hasOwnProperty.call(_pc,key)){_casc[_pk+'/components/'+key]=null;}
+                        if(_pc&&Object.prototype.hasOwnProperty.call(_pc,key)){_casc[_pk+'/components/'+key]=null;_kitRefs[_pk]=_pc[key];}
                     });
-                    if(Object.keys(_casc).length){await db.ref('parts').update(_casc);}
                 }catch(_ce){}
             }
+            if (_cddData) {
+                // Deleting the same ID again keeps the older copy instead of overwriting it
+                var _tKey = key, _tEx = await db.ref('trash/' + _cddCol + '/' + key).once('value');
+                if (_tEx.exists()) _tKey = key + '__' + Date.now();
+                var _tRec = Object.assign({}, _cddData, { deletedAt: new Date().toISOString() });
+                if (_tKey !== key) _tRec._origKey = key;
+                if (Object.keys(_kitRefs).length) _tRec._kitRefs = _kitRefs;
+                await db.ref('trash/' + _cddCol + '/' + _tKey).set(_tRec);
+            }
+            await db.ref(refPath).remove();
+            if(Object.keys(_casc).length){ try{ await db.ref('parts').update(_casc); }catch(_ce){} }
             if(type==='equipment')invalidateEquipmentCache();else if(type==='part')invalidatePartsCache();else invalidateRoutesCache();
-            logAudit('delete',type,key,{label:label});showToast(label.charAt(0).toUpperCase() + label.slice(1) + ' permanently deleted.');
+            logAudit('delete',type,key,{label:label});showToast(label.charAt(0).toUpperCase() + label.slice(1) + ' deleted - restore it from Recently Deleted within 7 days.', 'success');
             closeDetail();
         } catch(e) { showToast('Error: ' + e.message, 'error'); }
         hideLoading();
@@ -8462,14 +8687,19 @@ function liveSearchSuggest(query,scope){
         if (_nAmb) _payload.ambient = _ambient;
         if(!_fbConnected || !navigator.onLine){
             var _n0=document.getElementById('rec-note-input'); var _note0=(_n0&&_n0.value)?_n0.value.trim():'';
-            bufferReading({routeKey:routeKey, routeNum:routeNum, payload:_payload, note:_note0});
+            if(!bufferReading({routeKey:routeKey, routeNum:routeNum, payload:_payload, note:_note0})){
+                showToast('Not saved: this phone could not keep the readings offline (storage full or private browsing). They are still on screen - save again when you have signal.','error');
+                return;
+            }
             clearDraft(routeKey);
             _saveReadingsCooldown=true; setTimeout(function(){_saveReadingsCooldown=false;},5000);
-            showToast('Saved offline \u2014 will sync when you\x27re back online','success');
+            showToast('Saved offline \u2014 will sync when you\x27re back online. Alerts are checked once synced.','success');
             setTimeout(function(){ openDetail('route', routeKey); }, 600);
             return;
         }
+        _saveReadingsCooldown=true; // before the first await, so a second tap on a slow signal can't save the visit twice
         showLoading();
+        var _saved = false;
         try {
             // Check anomalies BEFORE saving so the baseline average excludes this reading
             var _rk = Object.keys(readings);
@@ -8486,11 +8716,14 @@ function liveSearchSuggest(query,scope){
             if (_anoms.length) await showAnomalySummary(routeKey, _anoms, _recNotePre);
             _payload.timestamp = new Date().toISOString();
             await db.ref('readings/' + routeKey).push(_payload);
+            _saved = true;
             logAudit('addReading','route',routeNum,{points:Object.keys(readings).length, ambient:_nAmb, blank:_blanks.length});showToast(_savedMsg('Readings saved!', _blanks.length, _nAmb), 'success');
             invalidateAlertsCache(); if (typeof _sparkCache !== 'undefined') delete _sparkCache[routeKey];
             clearDraft(routeKey);
-            _saveReadingsCooldown=true; setTimeout(function(){_saveReadingsCooldown=false;},5000);
-            
+            setTimeout(function(){_saveReadingsCooldown=false;},5000);
+            // the readings are stored: a later failure must not read as "not saved" (the tech would enter them again)
+            var _after = 'job';
+            try {
             // Auto-add to Job list
             var _routeDisplay = routeNum;
             var waAll = await getWorkAssignedData();
@@ -8514,16 +8747,22 @@ function liveSearchSuggest(query,scope){
             if (noteInput && noteInput.value.trim() && !_anoms.length) {
                 var saveToRoute = (await showCustomModal('Save to Route page?', '<p style="font-size:14px;color:#374151;">Save this note to the Route page permanently?</p>', [{ label: 'No', class: 'btn-secondary', value: 'no' }, { label: 'Yes', class: 'btn-primary', value: 'yes' }])) === 'yes';
                 if (saveToRoute) {
+                    _after = 'note';
                     await addNote('routes', routeKey, noteInput.value.trim());
                     showToast('Note saved to route!');
                 }
             }
-            
-            // (Anomaly checks now run before save - see top of try block)
+            } catch(_ae) {
+                console.error('after readings save', _ae);
+                showToast(_after === 'note' ? 'Readings saved, but the note was not added to the route page.' : 'Readings saved, job list not updated. Add the job yourself if you need it.', 'error');
+            }
             
             // Return to route detail
             setTimeout(function() { openDetail('route', routeKey); }, 500);
-        } catch(e) { showToast('Error: ' + e.message, 'error'); }
+        } catch(e) {
+            if (_saved) { console.error('after readings save', e); showToast('Readings saved. Reopen the route to check them.', 'error'); setTimeout(function() { openDetail('route', routeKey); }, 500); }
+            else { _saveReadingsCooldown = false; showToast('Error: ' + e.message, 'error'); }
+        }
         hideLoading();
     }
 
@@ -8545,7 +8784,7 @@ function liveSearchSuggest(query,scope){
             document.getElementById('burger-user').innerHTML = '&#128100; ' + escapeHtml(currentUser);
         }
     }
-    function burgerLogout() { toggleBurgerMenu(); try{_msgStop();}catch(_me){} try{_annStop();}catch(_ae){} try{if(db){db.ref('equipment').off();db.ref('parts').off();db.ref('routes').off();db.ref('workAssigned').off();}}catch(e){} currentUser=null; currentUid=null; currentReviewed=false; currentEmailVerified=false; _waData=null; currentRole = AUTH_ENABLED ? 'technician' : 'admin'; applyRoleVisibility(); if(!AUTH_ENABLED){ localStorage.removeItem('reliability_app_user'); initLogin(); return; } if(auth){ auth.signOut().catch(function(){}); } else { initLogin(); } }
+    function burgerLogout() { toggleBurgerMenu(); try{_closeAllLayers();}catch(_cl){} try{_msgStop();}catch(_me){} try{_annStop();}catch(_ae){} try{if(db){db.ref('equipment').off();db.ref('parts').off();db.ref('routes').off();db.ref('workAssigned').off();}}catch(e){} currentUser=null; currentUid=null; currentReviewed=false; currentEmailVerified=false; _waData=null; currentRole = AUTH_ENABLED ? 'technician' : 'admin'; applyRoleVisibility(); if(!AUTH_ENABLED){ localStorage.removeItem('reliability_app_user'); initLogin(); return; } if(auth){ auth.signOut().catch(function(){}); } else { initLogin(); } }
     
     // ============================================================
     // ADD FORM OVERLAY (from burger menu)
@@ -8612,7 +8851,6 @@ function liveSearchSuggest(query,scope){
         document.getElementById('add-form-title').textContent = title;
         document.getElementById('add-form-content').innerHTML = html;
         document.getElementById('add-form-overlay').classList.add('active');
-        history.pushState({view:'addform'}, '', '#addform');
     }
     function closeAddForm() {
         document.getElementById('add-form-overlay').classList.remove('active');
@@ -8922,7 +9160,7 @@ function liveSearchSuggest(query,scope){
         var newBin = document.getElementById('edit-part-bin').value.trim();
         var repairable = document.getElementById('edit-part-repairable').checked;
         var activeEl = document.getElementById('edit-part-active');
-        if (!newApn || !newBin) { showToast('APN and Bin Location required', 'error'); return; }
+        if (!newApn) { showToast('APN required', 'error'); return; }
         showLoading();
         try {
             // Get current data to check if APN changed
@@ -8938,6 +9176,7 @@ function liveSearchSuggest(query,scope){
                 }
             }
             var updates = { binLocation: newBin, repairable: repairable, updatedAt: new Date().toISOString() }; if (activeEl) updates.active = activeEl.checked;
+            if (!newBin && currentData.location) updates.location = null;
             // If APN changed, store old as previousApn (admins only)
             if (isAdmin() && newApn !== currentData.apn) {
                 updates.previousApn = currentData.previousApn ? currentData.previousApn + ',' + currentData.apn : currentData.apn;
@@ -9086,32 +9325,95 @@ function liveSearchSuggest(query,scope){
 
 
     // ============================================================
-    // BROWSER BACK BUTTON SUPPORT (History API)
+    // PHONE / BROWSER BACK BUTTON (History API)
     // ============================================================
-    window.addEventListener('popstate', function(e) {
-        if (typeof _msgHandlePop === 'function' && _msgHandlePop()) return;
-        // Close any open overlay when browser Back is pressed
-        var detailOverlay = document.getElementById('detail-overlay');
-        var addFormOverlay = document.getElementById('add-form-overlay');
-        var burgerMenu = document.getElementById('burger-menu');
-        
-        if (detailOverlay && detailOverlay.classList.contains('active')) {
-            closeDetail();
-            return;
-        }
-        if (addFormOverlay && addFormOverlay.classList.contains('active')) {
-            addFormOverlay.classList.remove('active');
-            return;
-        }
-        if (burgerMenu && burgerMenu.style.display !== 'none') {
-            toggleBurgerMenu();
-            return;
-        }
-    });
-    // Set initial history state
-    if (!window.location.hash) {
-        history.replaceState({view:'search'}, '', '#search');
+    // While anything is open over Home the app keeps exactly one extra history step, so Back closes the
+    // top-most thing first (pop-up, photo, Terms, tour, menu, messages, form, page) and only leaves the app
+    // from Home. The step follows what is on screen (layer observer), so no open/close site touches history.
+    var _navIgnore = 0, _navIgnoreAt = 0, _navQueued = false;
+    function _navOn(id){
+        var e = document.getElementById(id); if (!e) return false;
+        if (e.classList.contains('active') || e.classList.contains('open')) return true;
+        var d = e.style.display; return d !== '' && d !== 'none';
     }
+    function _navLayers(){
+        var bd = document.body, L = [], v = _navOn('img-viewer'), vTop = bd.classList.contains('viewer-top');
+        if (v && vTop) L.push('viewer');
+        if (_navOn('modal')) L.push('modal');
+        if (_navOn('legal-overlay')) L.push('legal');
+        if (v && !vTop) L.push('viewer');
+        if (bd.classList.contains('ann-on')) L.push('ann');
+        if (_navOn('tour-overlay')) L.push('tour');
+        if (_navOn('burger-menu')) L.push('burger');
+        if (_navOn('qr-scanner-overlay')) L.push('scanner');
+        if (_navOn('msg-panel')) L.push('messages');
+        if (_navOn('add-form-overlay')) L.push('addform');
+        if (_navOn('detail-overlay')) L.push('detail');
+        return L;
+    }
+    function _navSync(){
+        _navQueued = false;
+        // Wait for our own Back to land. While still on the extra step (a long render on a slow phone can hold that Back
+        // up for seconds) the step must not be reused, or its late arrival would close whatever was opened meanwhile.
+        if (_navIgnore > 0) { var _t = Date.now() - _navIgnoreAt; if (_t < 2000 || (_t < 15000 && history.state && history.state.navLayer)) return; _navIgnore = 0; }
+        var open = _navLayers().length > 0, st = history.state, guarded = !!(st && st.navLayer);
+        try {
+            if (open && !guarded) history.pushState({ view: 'layer', navLayer: 1 }, '');
+            else if (!open && guarded) { _navIgnore++; _navIgnoreAt = Date.now(); history.back(); }
+        } catch (e) { _navIgnore = 0; }
+    }
+    function _navSoon(){ if (_navQueued) return; _navQueued = true; Promise.resolve().then(_navSync); }
+    // A dialog closes the way its own Cancel / Close / OK would, so the code waiting on it carries on.
+    function _navCancelModal(){
+        var bs = [].slice.call(document.querySelectorAll('#modal-actions button'));
+        function pick(re){ return bs.filter(function(x){ return re.test((x.textContent || '').trim()); })[0]; }
+        var sec = bs.filter(function(x){ return x.classList.contains('btn-secondary'); });
+        var btn = pick(/^(cancel|close|no|not now|done|back|keep editing)$/i) || pick(/^(ok|got it)$/i) || (sec.length === 1 ? sec[0] : null) || (bs.length === 1 ? bs[0] : null);
+        var step = !!btn && !btn.disabled && /^back$/i.test((btn.textContent || '').trim());
+        var pb = document.querySelector('#modal-actions .btn-primary');
+        if (btn && !btn.disabled && pb && pb !== btn && !pick(/^(cancel|close|no|not now|done|back|keep editing|ok|got it)$/i) && [].slice.call(document.querySelectorAll('#modal-body textarea')).some(function(x){ return (x.value || '').trim(); })) {
+            showToast('Tap ' + (pb.textContent || '').trim() + ' to keep your note, or ' + (btn.textContent || '').trim() + ' to drop it.', 'info');
+            return;
+        }
+        if (btn && !btn.disabled) btn.click();
+        if (!step && _navOn('modal')) { if (typeof _modalDismiss === 'function') { var f = _modalDismiss; _modalDismiss = null; f(); } else closeModal(); }
+    }
+    function _navCloseTop(){
+        var top = _navLayers()[0];
+        if (top === 'viewer') { document.getElementById('img-viewer').classList.remove('active'); try { _ivReset(); } catch (_e) {} document.body.style.overflow = ''; }
+        else if (top === 'modal') _navCancelModal();
+        else if (top === 'legal') closeLegal();
+        else if (top === 'tour') endTour();
+        else if (top === 'burger') toggleBurgerMenu();
+        else if (top === 'scanner') closeScanner();
+        else if (top === 'messages') _msgHandlePop();
+        else if (top === 'addform') closeAddForm();
+        else if (top === 'detail') {
+            // An Edit form, Link pop-up or Record Readings goes back to its item page, as its Cancel button does
+            var dc = document.getElementById('detail-content');
+            var c = dc ? [].slice.call(dc.querySelectorAll('button')).filter(function(x){ return (x.textContent || '').trim() === 'Cancel' && /^openDetail\(/.test(x.getAttribute('onclick') || '') && x.offsetParent !== null; })[0] : null;
+            if (c) c.click(); else closeDetail();
+        }
+        // 'ann': an announcement is closed with Got it only, so Back leaves it on screen
+    }
+    function _closeAllLayers(){
+        try { closeModal(); } catch (_e) {}
+        try { closeScanner(); } catch (_e) {}
+        try { closeMessages(); } catch (_e) {}
+        try { closeLegal(); } catch (_e) {}
+        ['img-viewer', 'tour-overlay'].forEach(function(id){ var e = document.getElementById(id); if (e) e.classList.remove('active'); });
+        if (thermalChart) { try { thermalChart.destroy(); } catch (_e) {} thermalChart = null; }
+        var dc = document.getElementById('detail-content'); if (dc) dc.innerHTML = '';
+        try { goHome(); } catch (_e) {}
+        document.body.style.overflow = '';
+    }
+    window.addEventListener('popstate', function(e){
+        if (_navIgnore > 0) { _navIgnore--; _navSync(); return; }
+        if (!(e.state && e.state.navLayer)) _navCloseTop();
+        _navSync();
+    });
+    // Start on a plain Home step (a reload on the extra step would leave a Back press with nothing to close)
+    try { history.replaceState({view:'search'}, '', '#search'); } catch (_e) {}
 
 
     // ============================================================
@@ -9221,25 +9523,28 @@ function liveSearchSuggest(query,scope){
                 // then the 4am sweep (cleanupOldWork) deletes it on the next work-day.
                 // v1.28: one write, and remember WHO completed it (shown on shared jobs)
                 await db.ref('workAssigned/' + jobKey).update({status:'done', completedAt:new Date().toISOString(), completedBy:(currentUser||'').toLowerCase()});
-                logAudit('completeJob','job',jobKey,null);showToast('Job marked as done!', 'success');
+                logAudit('completeJob','job',jobKey,null);showToast('Done - it clears from your list at 4am.', 'success');
             } else {
+                var _rj = (_waData || {})[jobKey], _rd = _rj ? _findDupJob(_jobSigs(_rj), jobKey) : null;
+                if (_rd) { showToast(_dupMsg(_rd) + ', so this one can\x27t be reopened.', 'error'); loadWorkAssigned(); return; }
                 await db.ref('workAssigned/' + jobKey).update({status:'pending', completedAt:null, completedBy:null});
                 logAudit('reopenJob','job',jobKey,null);showToast('Job reopened');
             }
             loadWorkAssigned();
-        } catch(e) { showToast('Error: ' + e.message, 'error'); }
+        } catch(e) { showToast('Error: ' + e.message, 'error'); loadWorkAssigned(); }
     }
 
 
     // ============================================================
     // LINK PART TO POSITION POPUP
     // ============================================================
-    async function openLinkPartPopup(conveyorNumber) {
+    async function openLinkPartPopup(conveyorNumber) { if(!requireWrite())return;
         var html = '<div style="padding:20px;">';
         html += '<h2 style="margin-top:0;">Link Part to ' + escapeHtml(conveyorNumber) + '</h2>';
         html += '<p style="font-size:13px;color:#6b7280;">Search by APN to find and link a spare part.</p>';
         html += '<div class="form-group"><label>Enter APN</label><div style="display:flex;gap:8px;align-items:stretch;"><input type="text" id="link-part-apn" placeholder="Type APN or scan..." onkeydown="if(event.key===\x27Enter\x27)searchPartToLink(\x27'+escapeAttrArg(conveyorNumber)+'\x27)" style="flex:1;min-width:0;"><button type="button" class="btn btn-secondary" onclick="openScannerForInput(\x27link-part-apn\x27,function(v){document.getElementById(\x27link-part-apn\x27).value=v;searchPartToLink(\x27'+escapeAttrArg(conveyorNumber)+'\x27);})" title="Scan QR / barcode" aria-label="Scan QR or barcode" style="flex:0 0 auto;min-width:44px;padding:0 12px;font-size:20px;line-height:1;">\ud83d\udcf7</button></div></div>';
         html += '<button class="btn btn-primary" onclick="searchPartToLink(\x27'+escapeAttrArg(conveyorNumber)+'\x27)">Search</button>';
+        html += ' <button class="btn btn-secondary" onclick="openDetail(\x27equipment\x27,\x27'+sanitizeKey(conveyorNumber)+'\x27)">Cancel</button>';
         html += '<div id="link-part-result" style="margin-top:16px;"></div>';
         html += '</div>';
         document.getElementById('detail-content').innerHTML = html;
@@ -9352,7 +9657,7 @@ function liveSearchSuggest(query,scope){
     // ============================================================
     // LINK POSITION TO PART POPUP (mirror of Link Part; part -> position)
     // ============================================================
-    async function openLinkPositionPopup(partKey){
+    async function openLinkPositionPopup(partKey){ if(!requireWrite())return;
         var _apn='';
         try{ var _ps=await db.ref('parts/'+partKey+'/apn').once('value'); _apn=_ps.val()||''; }catch(e){}
         var html='<div style="padding:20px;">';
@@ -9792,7 +10097,7 @@ function liveSearchSuggest(query,scope){
         {
             target: null,
             title: 'Linking parts to positions',
-            text: 'On a Position detail view you\'ll see a "Linked Parts" section with a "+ Link Part" button. Search by APN and confirm the link. Click \u2715 to unlink (the part isn\'t deleted, just disconnected). You can unlink parts you linked yourself; admins can unlink any link.',
+            text: 'On a Position detail view you\'ll see a "Linked Parts" section with a "+ Link Part" button. Search by APN and confirm the link. Tap Unlink to remove a link (the part isn\'t deleted, just disconnected). You can unlink parts you linked yourself; admins can unlink any link.',
             position: 'center'
         },
         {
@@ -9834,6 +10139,10 @@ function liveSearchSuggest(query,scope){
     function startTour(deltaOnly) {
         currentTourSteps = getTourSteps(deltaOnly);
         if (!currentTourSteps.length) return;
+        // The steps point at Home, so start there, scrolled to the top
+        var _do = document.getElementById('detail-overlay'), _af = document.getElementById('add-form-overlay'), _ss = document.getElementById('sec-search');
+        if ((_do && _do.classList.contains('active')) || (_af && _af.classList.contains('active')) || (_ss && !_ss.classList.contains('active'))) goHome();
+        try { window.scrollTo(0, 0); } catch(_e){}
         currentTourStep = 0;
         document.getElementById('tour-overlay').classList.add('active');
         showTourStep();
@@ -9887,21 +10196,23 @@ function liveSearchSuggest(query,scope){
             var el = document.querySelector(step.target);
             if (el) {
                 var rect = el.getBoundingClientRect();
+                if (rect.top < 0 || rect.bottom > window.innerHeight) { try { el.scrollIntoView({ block: 'center' }); } catch(_e){ el.scrollIntoView(); } rect = el.getBoundingClientRect(); }
+                // The highlight and tooltip sit in the fixed overlay, so they use screen coordinates
                 highlight.style.display = 'block';
-                highlight.style.top = (rect.top + window.scrollY - 4) + 'px';
+                highlight.style.top = (rect.top - 4) + 'px';
                 highlight.style.left = (rect.left - 4) + 'px';
                 highlight.style.width = (rect.width + 8) + 'px';
                 highlight.style.height = (rect.height + 8) + 'px';
 
                 // Position tooltip
                 if (step.position === 'bottom') {
-                    tooltip.style.top = (rect.bottom + window.scrollY + 16) + 'px';
+                    tooltip.style.top = (rect.bottom + 16) + 'px';
                     tooltip.style.left = Math.max(16, rect.left) + 'px';
                 } else if (step.position === 'top') {
-                    tooltip.style.top = (rect.top + window.scrollY - 200) + 'px';
+                    tooltip.style.top = (rect.top - 200) + 'px';
                     tooltip.style.left = Math.max(16, rect.left) + 'px';
                 } else if (step.position === 'left') {
-                    tooltip.style.top = (rect.top + window.scrollY) + 'px';
+                    tooltip.style.top = rect.top + 'px';
                     tooltip.style.left = Math.max(16, rect.left - 340) + 'px';
                 }
                 tooltip.style.transform = 'none';
@@ -10175,7 +10486,6 @@ function liveSearchSuggest(query,scope){
         populateFaqAdmins();
         document.getElementById('detail-overlay').classList.add('active');
         document.getElementById('detail-title').textContent = 'Help & Reference';
-        history.pushState({view:'help'}, '', '#help');
     }
 
 
@@ -10191,7 +10501,7 @@ function liveSearchSuggest(query,scope){
     // ============================================================
     var MSG_MAX_LEN = 1000;
     var _msgInRef = null, _msgOutRef = null, _msgIn = {}, _msgOut = {}, _msgUsers = {}, _msgUsersAt = 0;
-    var _msgView = {v:'inbox'}, _msgSeen = {}, _msgInLoaded = false, _msgSwept = {}, _msgPopTimer = null, _msgIgnorePop = false, _msgTick = null;
+    var _msgView = {v:'inbox'}, _msgSeen = {}, _msgInLoaded = false, _msgSwept = {}, _msgPopTimer = null, _msgTick = null;
     function _msgMe(){ return (currentUser || '').toLowerCase(); }
     function _msgCutoff(){ var now=new Date(); var t4=new Date(now.getFullYear(),now.getMonth(),now.getDate(),4,0,0); return (now.getHours()<4 ? new Date(t4.getTime()-86400000) : t4).getTime(); }
     function _msgTs(){ try{ return firebase.database.ServerValue.TIMESTAMP; }catch(_e){ return Date.now(); } }
@@ -10320,7 +10630,7 @@ function liveSearchSuggest(query,scope){
     function _msgOpenPanel(){
         var p=document.getElementById('msg-panel'); if(!p) return false;
         _msgHidePop();
-        if(!p.classList.contains('open')){ p.classList.add('open'); try{ history.pushState({view:'messages'}, '', '#messages'); }catch(_e){} }
+        if(!p.classList.contains('open')) p.classList.add('open');
         document.body.classList.add('msg-panel-on');
         return true;
     }
@@ -10340,15 +10650,12 @@ function liveSearchSuggest(query,scope){
     function closeMessages(){
         if(!_msgPanelOpen()) return;
         _msgClosePanel();
-        try{ if(history.state && history.state.view==='messages'){ _msgIgnorePop=true; history.back(); } }catch(_e){ _msgIgnorePop=false; }
     }
     function msgBack(){ _msgView={v:'inbox'}; _msgRender(true); }
     // Browser Back while the panel is open: a sub-screen goes back to the inbox, the inbox closes the panel.
     function _msgHandlePop(){
-        if(_msgIgnorePop){ _msgIgnorePop=false; return true; }
         if(!_msgPanelOpen()) return false;
-        if(_msgView.v!=='inbox'){ msgBack(); try{ history.pushState({view:'messages'}, '', '#messages'); }catch(_e){} }
-        else _msgClosePanel();
+        if(_msgView.v!=='inbox') msgBack(); else _msgClosePanel();
         return true;
     }
     function _msgRender(full){
@@ -10499,7 +10806,7 @@ function liveSearchSuggest(query,scope){
     function _msgGroupCount(){
         var all=document.querySelectorAll('#msg-user-list .msg-person').length, n=_msgCheckedPeople().length;
         var a=document.getElementById('msg-all'); if(a){ a.checked=(all>0 && n===all); a.indeterminate=(n>0 && n<all); }
-        var b=document.getElementById('msg-send'); if(b){ b.disabled=(n===0); b.textContent=n ? ('Send to '+n) : 'Send'; }
+        var b=document.getElementById('msg-send'); if(b){ b.disabled=(n===0); b.textContent=n ? ('Send to '+n) : 'Tick someone first'; }
     }
     function _msgSendGroup(){
         if(!requireAdmin()) return; if(!checkFirebase()) return;
@@ -10748,7 +11055,7 @@ function liveSearchSuggest(query,scope){
     function openAnnouncements(){
         var bm=document.getElementById('burger-menu'); var bb=document.getElementById('burger-backdrop');
         if(bm) bm.style.display='none'; if(bb) bb.style.display='none';
-        if(_msgPanelOpen()) _msgClosePanel();
+        if(_msgPanelOpen()) closeMessages();
         var adm=isAdmin(), h='<div class="card"><h2>Announcements</h2>';
         h+='<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">'+(adm
             ? 'An announcement pops up on every user\u2019s screen the first time they open the app after you send it, and stays until they tap <strong>Got it</strong>. Use it for things everyone needs to know.'
