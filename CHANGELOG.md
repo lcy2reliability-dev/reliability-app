@@ -20,6 +20,9 @@
 **Update 2026-11-16:** **sign-in fixes**. Messages, the Forgot PIN box and the spinner now show on the sign-in screen (they were hidden behind it), and a removed user can come back with Set up your login using the same email and PIN (see the Sign-in fixes section below). The version number stays 1.30.
 **Update 2026-11-19:** **audit fixes, batch 1**: messages, dialogs and the spinner now show on top of every screen; the chat button and sync pill show on detail pages; messages stay up long enough to read and never cover a button; a double tap cannot save twice; Edit Reading and Reset alert keep what was typed; photos are shrunk before the size is checked; sign-in no longer stalls on a bad signal; offline saves are honest; and a save that worked no longer reports "Error" (see the Audit fixes, batch 1 section below). The version number stays 1.30.
 **Update 2026-11-19:** **audit fixes, batches 2 to 4**: the phone Back button closes what is on top, one thing at a time, and only leaves the app from Home; delete wording says items go to Recently Deleted for 7 days; Restore puts a part back in its Repair Kits; removing a shared job says who else loses it; admins cannot lock the team out; role changes and removal reach the phone straight away; techs who have not confirmed their email see why and get a Resend link; Forgot PIN is honest when there is no signal; plus phone layout, tour, job drag, done-job and Bin Location fixes (see the Audit fixes, batches 2 to 4 section below). The version number stays 1.30.
+**Update 2026-11-23:** **small tidy-up**: the app logo (top left, takes you Home) is easier to tap, and two help lines now match how the app works (see the Small tidy-up section below). The version number stays 1.30.
+**Update 2026-11-23 (later):** a **phone cache** for positions, parts and routes, so they download only when something has changed; **Last replaced on the part page**; and **Jobs refresh** when you come back to the app or after 4am (see the Phone cache, Last replaced on parts, Jobs re-sync section below). The version number stays 1.30.
+**Update 2026-11-26:** **screenshots are admin-only**. Technicians can no longer add or replace a screenshot on a position or route; instead they tap **Request review** (or **Request a screenshot** where there is none) and every admin gets a message with a button that opens that position or route (see the Screenshots admin-only, Request review section below). The version number stays 1.30.
 
 ### Messages between users
 - **New 💬 chat button at the bottom right** of the main screens (also **Messages** in the menu under Tools). A red number shows how many messages you have not read.
@@ -257,6 +260,31 @@ From the 16 Nov audit, items 12 to 26.
 - **Bigger tap targets:** the Terms and Privacy links and Resend link on the login screen, the PM batch "x Remove" button and the role boxes on the Users screen.
 - **Group message:** an empty Send button now says "Tick someone first".
 
+### Phone cache, Last replaced on parts, Jobs re-sync - added 2026-11-23, still v1.30
+- **Positions, parts and routes are kept on the phone.** The app used to download all of them again every time it needed them after a minute (about 5.6 MB each time), which uses up the free Firebase plan's 10 GB a month. Now each phone keeps a copy and checks one tiny marker per list (`meta/dataVersion/equipment`, `parts`, `routes`). It downloads a list again only when that marker has changed, or when the copy is more than 12 hours old.
+- **Every change moves the marker.** Any save, edit, delete, restore or import of a position, part or route by a technician or admin moves its marker, so every other phone picks up the change the next time it needs that list. Saving only a screenshot refreshes your own phone and does not make every phone download again (screenshots are stored separately). Aki's weekly jobs (FWO links, parts audit, CBM route sync) move the marker too.
+- **Missing refreshes added.** A few saves did not refresh the list in memory: the old Parts pop-up, Import Equipment, the CSV and APM route saves (routes list), a new position from the Job wizard, and deleting a position that had parts linked. They now refresh like the rest.
+- **No signal:** if the marker cannot be checked, the phone uses its saved copy, so lists still open on a poor connection.
+- **Privacy:** the copy belongs to the login that saved it. Signing out from the menu, or a removed profile, clears it, and another login on the same phone downloads its own.
+- **Site overview's refresh button** still forces a fresh download on that phone.
+- **Last replaced on the part page.** A part now shows a **Last replaced** card under Linked Positions: each linked position, the last date the part was fitted there (from APM work orders) and how many times, newest first. The first 10 rows show, with **Show all** for the rest. Positions with no APM booking are counted underneath ("No APM record on 3 other linked positions"). Tap a row for that position's full replacement history. It reads only that part's dates, one small read per linked position.
+- **Jobs refresh when you come back.** If the app was in the background for a minute or more, Jobs reloads when you return, so jobs added, moved or finished on another phone show up without refreshing the page. If the app stays open across 4am, finished jobs from the previous day clear and the list reloads (checked every 10 minutes). A note you were half-way through typing on a job card is kept when the list reloads. A drag in progress is never interrupted; the reload waits until you drop.
+- **For the Firebase rules (when they are published):** allow read of `meta/dataVersion` for signed-in users and write for technicians and admins.
+- **Help & Reference** has a line about Last replaced on the part page.
+
+### Small tidy-up - added 2026-11-23, still v1.30
+- **The app logo is easier to tap.** The logo at the top left takes you Home, but only a 28 px strip responded. It now responds over the full 44 px height (the size used for every other button). The header looks the same.
+- **Help wording.** The FAQ "I made a mistake" answer still said you can only replace a screenshot you added yourself. It now says you can add or replace any screenshot, like the rest of the help. On a part's Linked Positions, admins now read "As an admin you can remove any link." instead of the technician wording.
+
+### Screenshots admin-only, Request review - added 2026-11-26, still v1.30
+- **Why:** the SCADA location screenshots for positions and the route maps are now generated from SCADA (conveyor in red), so they are kept correct centrally instead of being replaced on the floor. This replaces the 2026-11-04 rule that anyone could add or replace any screenshot.
+- **Technicians' Edit screen** for a position or route now shows the screenshot (or "No screenshot yet.") without Replace or upload, and has **Done** instead of Save. Linked parts on a position and the walking order on a route still work there as before (they save on their own).
+- **Position and route pages:** under the screenshot technicians see **🚩 Request review**. Where there is none they see "None yet" and **Request a screenshot**; the orange "missing, click to add" link is for admins only.
+- **Request review** opens a box with an optional note (up to 500 characters) and sends one message to every admin, in a single save so no admin is missed. The message says which position or route, with its description, and carries an **Open position ...** / **Open route ...** button that closes Messages and opens it. Every request is in the Activity log (`requestScreenshotReview`).
+- **Every other way in is closed for technicians:** the screenshot slot on PM job tiles, the screenshot box on the job form and in the Add Job wizard (a new position from a job gets no picture unless an admin adds it), and the picture on new or edited positions and routes. Each screenshot save also checks for an admin itself, so an old screen left open cannot save one.
+- **Admins** are unchanged: Edit, paste or upload, and the orange add link all work as before.
+- **Help & Reference, FAQ and Manage Users** now say screenshots are admin-only and explain Request review.
+
 ### Small fixes
 - **Position Type and Notes were being wiped.** An old one-off clean-up from v1.02 ran again whenever an admin signed in on a browser it had not run on before, and blanked Type and Notes on every position. On 2026-10-27 no position in the database had a Type or Notes left (the 22 and 23 Oct backups are the same). It is now switched off, so Type and Notes typed from now on are kept.
 - Info messages (e.g. "You have been away for a while. Please re-enter your PIN.") were white text on no background, so they were unreadable. They now have a blue background.
@@ -268,6 +296,7 @@ From the 16 Nov audit, items 12 to 26.
 - `announcements`: read for any signed-in user; create / set `active` for admins only; each person may write only their own `announcements/$id/ack/$login`. `orderByKey` needs no index; the 12-month clean-up uses `orderByChild('sentAt')`, so add `".indexOn": ["sentAt"]` on `announcements` too.
 - `replaced`: read for any signed-in user; written only by the weekly job (admin/REST). Reads are one conveyor at a time (`replaced/$conveyor`), so no index is needed.
 - `alertResets`: read for any signed-in user; write for admins only. Read as one node (small), so no index is needed.
+- `equipmentImages`, `routeImages`, `equipmentImageMeta`, `routeImageMeta`: read for any signed-in user; write for admins only (since 2026-11-26). A message may now carry a `link` (`type`, `key`, `label`), so the `messages` / `messageLog` rule must allow it.
 - `users`: a returning user's profile is written exactly like a new sign-up (only when none exists; technician, active, reviewed false), so the planned rule already covers it.
 
 
