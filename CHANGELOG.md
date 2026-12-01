@@ -23,6 +23,7 @@
 **Update 2026-11-23:** **small tidy-up**: the app logo (top left, takes you Home) is easier to tap, and two help lines now match how the app works (see the Small tidy-up section below). The version number stays 1.30.
 **Update 2026-11-23 (later):** a **phone cache** for positions, parts and routes, so they download only when something has changed; **Last replaced on the part page**; and **Jobs refresh** when you come back to the app or after 4am (see the Phone cache, Last replaced on parts, Jobs re-sync section below). The version number stays 1.30.
 **Update 2026-11-26:** **screenshots are admin-only**. Technicians can no longer add or replace a screenshot on a position or route; instead they tap **Request review** (or **Request a screenshot** where there is none) and every admin gets a message with a button that opens that position or route (see the Screenshots admin-only, Request review section below). The version number stays 1.30.
+**Update 2026-12-01:** **no screenshot section where there is no SCADA map**: sorter carriers and the CBM.ULTS.124 air compressors, their tank and the route no longer show a screenshot, a "missing, click to add" link or Request review (see the No screenshot on carriers and compressors section below). The version number stays 1.30.
 
 ### Messages between users
 - **New 💬 chat button at the bottom right** of the main screens (also **Messages** in the menu under Tools). A red number shows how many messages you have not read.
@@ -284,6 +285,13 @@ From the 16 Nov audit, items 12 to 26.
 - **Every other way in is closed for technicians:** the screenshot slot on PM job tiles, the screenshot box on the job form and in the Add Job wizard (a new position from a job gets no picture unless an admin adds it), and the picture on new or edited positions and routes. Each screenshot save also checks for an admin itself, so an old screen left open cannot save one.
 - **Admins** are unchanged: Edit, paste or upload, and the orange add link all work as before.
 - **Help & Reference, FAQ and Manage Users** now say screenshots are admin-only and explain Request review.
+
+### No screenshot on carriers and compressors - added 2026-12-01, still v1.30
+- **Why:** sorter carriers can't be photographed (the sorter is always running) and have no SCADA map of their own, and the ULTS.124 air compressors are not on SCADA (Tittus, 2026-12-01). Their pages kept asking for a screenshot that will never exist.
+- **Which records:** every position with equipment class `CARRIER` (the 258 carriers, the 17 carrier trains CB.SRT.01.CARR.01-17 and CB.SRT.01.LN.FLAT), plus any position or route marked `noScreenshot: true`. Marked on 2026-12-01: COMP.AIR.1255, COMP.AIR.1269, COMP.AIR.1270, COMP.AIR.11558-10562529, COMP.TANK.A61586 and route CBM.ULTS.124.
+- **What is hidden:** the whole screenshot block on the position or route page (picture, the orange "missing, click to add" link, "None yet", Request review and Request a screenshot), the screenshot box in Edit for admins and technicians, and the screenshot slot on PM job tiles. The technicians' Edit screen keeps only the notes and walking-order hints.
+- **Saving keeps the mark:** Edit and the Add Position form both keep `noScreenshot`, so an edit cannot switch the screenshot back on. To bring it back, remove `noScreenshot` from the record (a data change).
+- **Data change on the same day (scripted, with an undo):** CBM.ULTS.124 now points at the air compressors and the tank under their APM names, taken from the APM checklist (WO 1062790459), which also lists a fifth compressor, 11558-10562529. Until now the route used 1255, 1269 and 1270, which in the app are pinch points. Those pinch points are unchanged and now have their conveyor's SCADA picture.
 
 ### Small fixes
 - **Position Type and Notes were being wiped.** An old one-off clean-up from v1.02 ran again whenever an admin signed in on a browser it had not run on before, and blanked Type and Notes on every position. On 2026-10-27 no position in the database had a Type or Notes left (the 22 and 23 Oct backups are the same). It is now switched off, so Type and Notes typed from now on are kept.

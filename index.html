@@ -3894,7 +3894,7 @@
                 if(old.positionName)updateObj.positionName=old.positionName;
                 if(old.isStation)updateObj.isStation=old.isStation;
                 if(old.stationBelts)updateObj.stationBelts=old.stationBelts;
-                ['active','eqClass','eqConfig','carrierRange','carrierNo','carrierType','carrierPair','carrierTrain','jointWith'].forEach(function(f){ if(old[f]!==undefined&&old[f]!==null)updateObj[f]=old[f]; });
+                ['active','eqClass','eqConfig','carrierRange','carrierNo','carrierType','carrierPair','carrierTrain','jointWith','noScreenshot'].forEach(function(f){ if(old[f]!==undefined&&old[f]!==null)updateObj[f]=old[f]; });
             }
             await db.ref('equipment/'+key).set(updateObj);
             if(imageUrl&&isAdmin())await db.ref('equipmentImages/'+key).set(imageUrl);
@@ -5264,7 +5264,7 @@
             if(it.findings){Object.entries(it.findings).forEach(function(_fe){var fid=_fe[0],n=_fe[1];if(!n)return;h+='<div style="margin-top:4px;padding:5px 8px;background:#f8fafc;border-radius:4px;font-size:11px;display:flex;align-items:center;gap:8px;"><span style="flex:1;min-width:0;overflow-wrap:anywhere;"><strong>'+escapeHtml(n.author)+':</strong> '+escapeHtml(n.text)+'<span style="color:#6b7280;margin-left:6px;">'+formatWorkTime(n.createdAt)+(n.editedAt?' (edited)':'')+'</span></span>'+_jobNoteActions(key,ik,fid,n)+'</div>';});}
             h+='<div style="display:flex;gap:6px;margin-top:6px;"><input type="text" placeholder="Add finding..." style="flex:1;min-width:0;padding:5px 8px;border:1px solid #d1d5db;border-radius:6px;font-size:12px;" onclick="event.stopPropagation();" onkeyup="if(event.key===\x27Enter\x27)savePmItemNote(\x27'+key+'\x27,\x27'+ik+'\x27,this)"><button class="btn btn-primary btn-sm" style="padding:4px 10px;font-size:11px;" onclick="event.stopPropagation();savePmItemNote(\x27'+key+'\x27,\x27'+ik+'\x27,this.previousElementSibling)">Add</button></div>';
             h+='</div>';
-            h+='<div class="work-scada" data-imgtype="equipment" data-imgkey="'+escapeHtml(eqK)+'" data-canadd="'+(isAdmin()?'1':'0')+'" style="flex:0 0 auto;"></div>';
+            if(!_noScreenshot(rec))h+='<div class="work-scada" data-imgtype="equipment" data-imgkey="'+escapeHtml(eqK)+'" data-canadd="'+(isAdmin()?'1':'0')+'" style="flex:0 0 auto;"></div>';
             h+='</div>';
             h+='<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding-top:8px;border-top:1px solid #f1f5f9;">';
             h+='<button type="button" onclick="event.stopPropagation();removePmBatchItem(\x27'+key+'\x27,\x27'+ik+'\x27)" style="background:none;border:none;color:#dc2626;font-size:11px;font-weight:600;cursor:pointer;padding:4px 8px;min-height:44px;min-width:44px;">\u00d7 Remove</button>';
@@ -6481,8 +6481,8 @@
                 if(data.criticality)html+='<div class="detail-field"><label>Criticality</label><div class="value">'+escapeHtml(data.criticality)+'</div></div>';
                 html+='<div class="detail-field"><label>Notes</label><div class="value">'+escapeHtml(data.notes||'None')+'</div></div>';
                 if(_carrNo(data)!==null){try{html+=_carrFieldsHtml(data,await getEquipmentCache());}catch(_cfe){console.error('Carrier fields failed',_cfe);}}
-                var _eqDetImg=await _pImg;if(_eqDetImg){html+='<div class="detail-field"><label>SCADA Location Screenshot</label><img src="'+_eqDetImg+'" alt="SCADA screenshot" class="img-preview" style="display:block;">'+_ssReviewBtn('equipment',key,true)+'</div>';}
-                else if(isAdmin()){html+='<div class="detail-field" id="quick-ss-container" data-type="equipment" data-key="'+key+'"><a class="search-link" href="#" onclick="quickUploadScreenshot(\x27equipment\x27,\x27'+key+'\x27);return false;" style="color:#f59e0b;">\u26A0 SCADA Location Screenshot missing \u2014 click to add</a></div>';}else{html+='<div class="detail-field"><label>SCADA Location Screenshot</label><div class="value" style="color:#6b7280;font-weight:400;">None yet</div>'+_ssReviewBtn('equipment',key,false)+'</div>';}
+                if(!_noScreenshot(data)){var _eqDetImg=await _pImg;if(_eqDetImg){html+='<div class="detail-field"><label>SCADA Location Screenshot</label><img src="'+_eqDetImg+'" alt="SCADA screenshot" class="img-preview" style="display:block;">'+_ssReviewBtn('equipment',key,true)+'</div>';}
+                else if(isAdmin()){html+='<div class="detail-field" id="quick-ss-container" data-type="equipment" data-key="'+key+'"><a class="search-link" href="#" onclick="quickUploadScreenshot(\x27equipment\x27,\x27'+key+'\x27);return false;" style="color:#f59e0b;">\u26A0 SCADA Location Screenshot missing \u2014 click to add</a></div>';}else{html+='<div class="detail-field"><label>SCADA Location Screenshot</label><div class="value" style="color:#6b7280;font-weight:400;">None yet</div>'+_ssReviewBtn('equipment',key,false)+'</div>';}}
                 html+='</div>';
                 if(data.isStation){
                 html+=await renderStationBelts(data);
@@ -6674,8 +6674,8 @@
                     html+='<div style="display:flex;align-items:center;padding:6px 0;border-bottom:1px solid #f1f5f9;">'+indicator+'<a class="search-link" href="#" onclick="openDetail(\x27equipment\x27,\x27'+ptKey+'\x27);return false;">'+posDisp(_eqCache[ptKey],pt)+'</a></div>';
                 }
                 html+='</div></div>';
-                var _rtDetImg=await _pRtImg;if(_rtDetImg){html+='<div class="detail-field"><label>Route Location Screenshot</label><img src="'+_rtDetImg+'" alt="Route location screenshot" class="img-preview" style="display:block;">'+_ssReviewBtn('route',key,true)+'</div>';}
-                else if(isAdmin()){html+='<div class="detail-field" id="quick-ss-container"><a class="search-link" href="#" onclick="quickUploadScreenshot(\x27route\x27,\x27'+key+'\x27);return false;" style="color:#f59e0b;">\u26A0 Route Location Screenshot missing \u2014 click to add</a></div>';}else{html+='<div class="detail-field"><label>Route Location Screenshot</label><div class="value" style="color:#6b7280;font-weight:400;">None yet</div>'+_ssReviewBtn('route',key,false)+'</div>';}
+                if(!_noScreenshot(data)){var _rtDetImg=await _pRtImg;if(_rtDetImg){html+='<div class="detail-field"><label>Route Location Screenshot</label><img src="'+_rtDetImg+'" alt="Route location screenshot" class="img-preview" style="display:block;">'+_ssReviewBtn('route',key,true)+'</div>';}
+                else if(isAdmin()){html+='<div class="detail-field" id="quick-ss-container"><a class="search-link" href="#" onclick="quickUploadScreenshot(\x27route\x27,\x27'+key+'\x27);return false;" style="color:#f59e0b;">\u26A0 Route Location Screenshot missing \u2014 click to add</a></div>';}else{html+='<div class="detail-field"><label>Route Location Screenshot</label><div class="value" style="color:#6b7280;font-weight:400;">None yet</div>'+_ssReviewBtn('route',key,false)+'</div>';}}
                 html+='</div>';
 
                 // Route report (v1.10): print / save as PDF via the browser print dialog
@@ -6735,7 +6735,7 @@
                 html += '</select></div>';
                 html += '<div class="form-group"><label>Equipment Description</label><input type="text" id="edit-pos-desc" value="' + escapeHtml(data.description||data.notes||'') + '"></div>';
                 html += '<div class="form-group"><label>Notes</label><textarea id="edit-pos-notes" rows="3" maxlength="500">' + escapeHtml(data.notes||'') + '</textarea></div>';
-                // Screenshot
+                if (!_noScreenshot(data)) {
                 var _eqEditImg = await getEquipmentImage(key);
                 if (_eqEditImg) {
                     html += '<div class="form-group"><label>SCADA Location Screenshot</label><img src="' + _eqEditImg + '" alt="SCADA screenshot" class="img-preview" style="display:block;margin-bottom:8px;">';
@@ -6745,6 +6745,7 @@
                     html += '<div class="form-group"><label>SCADA Location Screenshot</label>';
                     html += '<div class="file-upload" onclick="document.getElementById(\x27edit-pos-file\x27).click()"><input type="file" id="edit-pos-file" accept="image/*" style="display:none" onchange="previewAddFormImage(this,\x27edit-pos-preview\x27)"><p>Drag & drop, paste, or click</p></div>';
                     html += '<img id="edit-pos-preview" class="img-preview" style="display:none;margin-top:8px;"></div>';
+                }
                 }
                 if(_isAdmin){ var _eqActive = data.active !== false;
                 html += '<div style="margin-top:16px;padding:12px;border:1px solid #e2e8f0;border-radius:8px;display:flex;align-items:center;justify-content:space-between;">';
@@ -6759,10 +6760,12 @@
                 html += '<button class="btn btn-primary" style="margin-top:16px;" onclick="saveEditPosition(\x27' + escapeAttrArg(key) + '\x27)">Save Changes</button>';
                 html += '<button class="btn btn-secondary" style="margin-top:16px;margin-left:8px;" onclick="openDetail(\x27equipment\x27,\x27' + escapeAttrArg(key) + '\x27)">Cancel</button>';
               } else {
-              html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Screenshots are managed by admins. If this one is wrong or missing, tap <strong>Request review</strong> and every admin gets a message with a button that opens this position. To add notes, use the notes box on the position page.</p>';
+              html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">' + (_noScreenshot(data) ? '' : 'Screenshots are managed by admins. If this one is wrong or missing, tap <strong>Request review</strong> and every admin gets a message with a button that opens this position. ') + 'To add notes, use the notes box on the position page.</p>';
               html += '<div class="form-group"><label>Position</label><input type="text" value="' + escapeHtml(data.conveyorNumber||'') + '" disabled style="background:#f3f4f6;color:#6b7280;cursor:not-allowed;"></div>';
+              if (!_noScreenshot(data)) {
               var _eqEditImg = await getEquipmentImage(key);
               html += '<div class="form-group"><label>SCADA Location Screenshot</label>' + (_eqEditImg ? '<img src="' + _eqEditImg + '" alt="SCADA screenshot" class="img-preview" style="display:block;margin-bottom:8px;">' : '<p style="font-size:13px;color:#6b7280;margin:0;">No screenshot yet.</p>') + _ssReviewBtn('equipment', key, !!_eqEditImg) + '</div>';
+              }
               html += '<div id="edit-linked-section" style="margin-top:24px;padding:16px;border:1px solid #e2e8f0;border-radius:8px;background:#fafafa;"><p style="font-size:12px;color:#6b7280;">Loading linked parts...</p></div>';
               html += '<button class="btn btn-secondary" style="margin-top:16px;" onclick="openDetail(\x27equipment\x27,\x27' + escapeAttrArg(key) + '\x27)">Done</button>';
               }
@@ -6779,7 +6782,7 @@
                 if (data.waypoints) { data.waypoints.forEach(function(w) { html += '<div class="waypoint-row" draggable="true" style="margin-bottom:6px;display:flex;align-items:center;gap:6px;cursor:grab;" ondragstart="this.style.opacity=0.5;event.dataTransfer.effectAllowed=\x27move\x27;window._dragWp=this;" ondragend="this.style.opacity=1;window._dragWp=null;" ondragover="event.preventDefault();this.style.borderTop=\x272px solid #2563eb\x27;" ondragleave="this.style.borderTop=\x27\x27;" ondrop="event.preventDefault();this.style.borderTop=\x27\x27;if(window._dragWp&&window._dragWp!==this){this.parentElement.insertBefore(window._dragWp,this);}"><span style="cursor:grab;color:#6b7280;font-size:16px;user-select:none;">\u2261</span><input type="text" class="edit-wp" value="' + escapeHtml(w) + '" style="flex:1;padding:8px;border:1px solid #d1d5db;border-radius:6px;"> <button class="btn-remove" onclick="this.parentElement.remove()">X</button></div>'; }); }
                 html += '</div><button class="btn btn-add" onclick="addEditWaypoint()" style="margin-bottom:12px;">+ Add Waypoint</button>';
                 html += '<div class="form-group"><label>End Point</label><div style="display:flex;gap:8px;align-items:stretch;"><input type="text" id="edit-route-end" value="' + escapeHtml(data.endPoint||'') + '" style="flex:1;min-width:0;"><button type="button" class="btn btn-secondary" onclick="openScannerForInput(\x27edit-route-end\x27)" title="Scan QR / barcode" aria-label="Scan QR or barcode" style="flex:0 0 auto;min-width:44px;padding:0 12px;font-size:20px;line-height:1;">\ud83d\udcf7</button></div></div>';
-                                // Route Screenshot
+                if (!_noScreenshot(data)) {
                 var _rtEditImg = await getRouteImage(key);
                 if (_rtEditImg) {
                     html += '<div class="form-group" style="margin-top:12px;"><label>Route Location Screenshot</label><img src="' + _rtEditImg + '" alt="Route screenshot" class="img-preview" style="display:block;margin-bottom:8px;">';
@@ -6792,6 +6795,7 @@
                     html += '<input type="file" id="edit-route-file" accept="image/*" style="display:none" onchange="previewAddFormImage(this,\x27edit-route-preview\x27)">';
                     html += '<p>Drag & drop, paste, or click</p></div>';
                     html += '<img id="edit-route-preview" class="img-preview" style="display:none;margin-top:8px;"></div>';
+                }
                 }
                 // Active toggle
                 // Reading Required toggle (Thermal routes only)
@@ -6819,10 +6823,12 @@
                 html += '<button class="btn btn-primary" style="margin-top:16px;" onclick="saveEditRoute(\x27' + escapeAttrArg(key) + '\x27)">Save Changes</button>';
                 html += '<button class="btn btn-secondary" style="margin-top:16px;margin-left:8px;" onclick="openDetail(\x27route\x27,\x27' + escapeAttrArg(key) + '\x27)">Cancel</button>';
               } else {
-              html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Screenshots are managed by admins. If this one is wrong or missing, tap <strong>Request review</strong> and every admin gets a message with a button that opens this route. To change the walking order, drag the points below; to add notes, use the notes box on the route page.</p>';
+              html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">' + (_noScreenshot(data) ? '' : 'Screenshots are managed by admins. If this one is wrong or missing, tap <strong>Request review</strong> and every admin gets a message with a button that opens this route. ') + 'To change the walking order, drag the points below; to add notes, use the notes box on the route page.</p>';
               html += '<div class="form-group"><label>Route</label><input type="text" value="' + escapeHtml(data.routeNumber||'') + '" disabled style="background:#f3f4f6;color:#6b7280;cursor:not-allowed;"></div>';
+              if (!_noScreenshot(data)) {
               var _rtEditImg = await getRouteImage(key);
               html += '<div class="form-group"><label>Route Location Screenshot</label>' + (_rtEditImg ? '<img src="' + _rtEditImg + '" alt="Route screenshot" class="img-preview" style="display:block;margin-bottom:8px;">' : '<p style="font-size:13px;color:#6b7280;margin:0;">No screenshot yet.</p>') + _ssReviewBtn('route', key, !!_rtEditImg) + '</div>';
+              }
               html += await renderRouteReorder(key, data);
               html += '<button class="btn btn-secondary" style="margin-top:16px;" onclick="openDetail(\x27route\x27,\x27' + escapeAttrArg(key) + '\x27)">Done</button>';
               }
@@ -7101,6 +7107,9 @@
     async function getRouteImage(key){ if(!firebaseReady||!key)return null; var _ck='rt:'+key; if(_ck in _imgCache)return _imgCache[_ck]; try{ var s=await db.ref('routeImages/'+key).once('value'); if(s.val())return _imgCachePut(_ck,s.val()); var l=await db.ref('routes/'+key+'/routeImageUrl').once('value'); return _imgCachePut(_ck,l.val()||null); }catch(e){ return null; } }
     async function getEquipmentImage(key){ if(!firebaseReady||!key)return null; var _ck='eq:'+key; if(_ck in _imgCache)return _imgCache[_ck]; try{ var s=await db.ref('equipmentImages/'+key).once('value'); if(s.val())return _imgCachePut(_ck,s.val()); var l=await db.ref('equipment/'+key+'/imageUrl').once('value'); return _imgCachePut(_ck,l.val()||null); }catch(e){ return null; } }
     async function getImageMeta(type, key){ if(!firebaseReady||!key)return null; try{ var p=(type==='route')?'routeImageMeta/':'equipmentImageMeta/'; var s=await db.ref(p+key).once('value'); return s.val()||null; }catch(e){ return null; } }
+    // Sorter carriers and anything flagged noScreenshot (the ULTS.124 air compressors, their tank and the route) are not on
+    // SCADA, so they get no screenshot section at all: no picture, no add link, no Request review (Tittus, 2026-12-01).
+    function _noScreenshot(d){ return !!(d && (d.eqClass === 'CARRIER' || d.noScreenshot === true)); }
     // Screenshots are admin-only (Tittus, 2026-11-26): the SCADA maps are generated, so nobody else replaces them.
     // Anyone else flags a wrong or missing one; every admin gets a message whose button opens the position / route.
     function _ssReviewBtn(type, key, has){
