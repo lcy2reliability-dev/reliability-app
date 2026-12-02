@@ -298,6 +298,15 @@
         .lr-sub { font-size:11px; color:#6b7280; font-weight:400; }
         .lr-none { font-size:12px; color:#6b7280; font-style:italic; }
         .lr-hist-row { display:flex; justify-content:space-between; align-items:center; gap:8px; min-height:44px; padding:6px 0; border-bottom:1px solid #f1f5f9; }
+        /* v1.30 (2026-12-02): "Used on other model X positions" card (counts written by the weekly APM job to modelParts) */
+        .mdl-filter { width:100%; box-sizing:border-box; min-height:44px; padding:8px 10px; margin:4px 0 8px; border:1px solid #d1d5db; border-radius:8px; font-size:16px; }
+        details.mdl-grp { border-top:1px solid #e5e7eb; }
+        details.mdl-grp > summary { list-style:none; display:flex; align-items:center; gap:8px; min-height:44px; cursor:pointer; font-size:14px; font-weight:600; }
+        details.mdl-grp > summary::-webkit-details-marker { display:none; }
+        details.mdl-grp > summary .mdl-chev { display:inline-block; width:14px; color:#6b7280; transition:transform .15s; }
+        details.mdl-grp[open] > summary .mdl-chev { transform:rotate(90deg); }
+        details.mdl-grp > summary .mdl-n { margin-left:auto; font-size:12px; font-weight:400; color:#6b7280; }
+        .lr-table td.lr-date .mdl-on { white-space:normal; overflow-wrap:anywhere; }
         .carr-chips { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0 14px; }
         .carr-chip { display:inline-flex; align-items:center; justify-content:center; min-width:52px; min-height:44px; padding:0 8px; border:1px solid #cbd5e1; border-radius:8px; background:#f8fafc; color:#1d4ed8; font-size:14px; font-weight:600; text-decoration:none; cursor:pointer; box-sizing:border-box; }
         .carr-chip.carr-prim { border:2px solid #1d4ed8; background:#eff6ff; }
@@ -2711,10 +2720,12 @@
                     var miPatterns=getManualInductQuery(queryLower);
                     if(miPatterns){queryWords=miPatterns;}
                     var _cs=_carrSearch(queryLower,allEquipment);
+                    var _sg=getSorterGroupQuery(queryLower);
                     var eqResults=[];
                     Object.entries(allEquipment).forEach(([key,eq])=>{
                         if(eq.active===false)return;
                         if(_carrNo(eq)!==null)return;   // carriers are reached through their train
+                        if(_sg){if(_inSorterGroup(_sg,eq))eqResults.push({key,data:eq,score:96});return;}   // sorter shorthand: just that sorter
                         var combined=[eq.conveyorNumber,eq.positionName,eq.type,eq.notes,eq.description].filter(Boolean).join(' ').toLowerCase();var combinedStripped=combined.replace(/[^a-z0-9\s]/g,'');
                         var cn=(eq.conveyorNumber||'').toLowerCase();
                         var score=0;
@@ -2726,11 +2737,13 @@
                         if(_cs&&cn===_cs.cn)score=100;
                         if(score)eqResults.push({key,data:eq,score});
                     });
-                    eqResults.sort((a,b)=>b.score-a.score||naturalCompare(a.data.conveyorNumber||'',b.data.conveyorNumber||''));
+                    var _eqSortKey=function(d){return (_sg?(d.positionName||d.conveyorNumber):d.conveyorNumber)||'';};
+                    eqResults.sort((a,b)=>b.score-a.score||naturalCompare(_eqSortKey(a.data),_eqSortKey(b.data)));
                     if(_cs&&_cs.carr&&eqResults.some(function(r){return (r.data.conveyorNumber||'').toLowerCase()===_cs.cn;}))eqResults=eqResults.filter(function(r){return (r.data.conveyorNumber||'').toLowerCase()===_cs.cn;});   // carrier search: just its train
                     if(eqResults.length>0){
                         hasResults=true;
                         html+='<div class="search-result-section"><h3>Positions ('+eqResults.length+' results)</h3>';
+                        if(_sg)html+='<div class="sorter-note" style="font-size:13px;color:#6b7280;margin:-4px 0 8px;">'+(_sg==='sl2'?'SL2 = the shoe sorter lanes.':'SC3 = crossbelt sorter 01: carrier trains, manual inducts, takeaways and the lane. For one carrier, search e.g. "carrier 3".')+'</div>';
                         eqResults.slice(0,15).forEach(item=>{
                             var eq=item.data;
                             html+='<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;">';
@@ -2801,7 +2814,7 @@
 
             // --- SAME MODEL (2026-11-02, Tittus): lowest priority, always listed after routes, positions and parts ---
             var modelResults=[];
-            if(showEquipment&&!isTypeSearch&&!_wild&&queryLower.length>=2){
+            if(showEquipment&&!isTypeSearch&&!_wild&&!getSorterGroupQuery(queryLower)&&queryLower.length>=2){
                 Object.entries(allEquipment).forEach(([key,eq])=>{
                     if(!eq||eq.active===false||_carrNo(eq)!==null)return;   // carriers are reached through their train
                     var md=String(eq.model||'').trim().toLowerCase();
@@ -4993,6 +5006,140 @@
     }
 
     // ============================================================
+    // SAME MODEL (v1.30, 2026-12-02): positions with the same model (2+ active, not carriers or trains) share parts. The weekly APM
+    // job writes modelParts/{model}/{APN} = {n: different WOs across the model, u: true when n < 3, d: newest date, c: its position}.
+    // Read-only and copies nothing (Tittus): Last replaced stays on the position the part was booked on. Same rules as the job.
+    // ============================================================
+    function _mdlOf(d){
+        if (!d || d.active === false || d.carrierRange || _carrNo(d) !== null) return '';
+        return String(d.model == null ? '' : d.model).trim().toUpperCase();
+    }
+    function _mdlGroup(data, eqc){
+        var m = _mdlOf(data), me = String((data && data.conveyorNumber) || '');
+        if (!m || !me) return null;
+        var pos = {}, n = 0;
+        Object.keys(eqc || {}).forEach(function(k){
+            var e = eqc[k]; if (!e || !e.conveyorNumber || _mdlOf(e) !== m) return;
+            var c = String(e.conveyorNumber); if (!pos[c]) { pos[c] = k; n++; }
+        });
+        if (!pos[me]) { pos[me] = sanitizeKey(me); n++; }
+        return n > 1 ? { m: m, label: String(data.model).trim(), pos: pos, n: n, me: me } : null;
+    }
+    function _mdlLoad(m){
+        if (!firebaseReady) return Promise.resolve(null);
+        return _pcTimeout(Promise.resolve().then(function(){ return db.ref('modelParts/' + sanitizeKey(m)).once('value'); })
+            .then(function(s){ var v = s && s.val(); return (v && typeof v === 'object') ? v : null; }), 8000, null).catch(function(){ return null; });
+    }
+    var _MDL_PLACE = /\s+[A-H](\/[A-H])*$/;   // "Pulley A", "Drive pulley A/B": the letter is the place on that conveyor, not the part
+    function _mdlRows(g, allParts, mp){
+        var rows = [];
+        Object.keys(allParts || {}).forEach(function(pk){
+            var p = allParts[pk]; if (!p || p.apn == null) return;
+            var cs = _convArr(p.conveyors).map(String), on = [], seen = {};
+            if (cs.indexOf(g.me) >= 0) return;
+            cs.forEach(function(c){ if (g.pos[c] && !seen[c]) { seen[c] = 1; on.push(c); } });
+            if (!on.length) return;
+            var cnt = {}, form = {}, best = '', bn = 0;
+            on.forEach(function(c){
+                var n = p.conveyorNotes && p.conveyorNotes[sanitizeKey(c)];
+                var o = String((n && n.observations) || '').trim().replace(_MDL_PLACE, '');
+                if (!o) return;
+                var lk = o.toLowerCase(); cnt[lk] = (cnt[lk] || 0) + 1; if (!form[lk]) form[lk] = o;
+                if (cnt[lk] > bn) { bn = cnt[lk]; best = lk; }
+            });
+            var apn = String(p.apn).trim(), e = mp[sanitizeKey(apn.toUpperCase())];
+            e = (e && typeof e === 'object') ? e : null;
+            on.sort();
+            rows.push({ pk: pk, p: p, apn: apn, gk: best, gl: best ? form[best] : '', on: on, e: e, orange: !e || e.u === true });
+        });
+        return rows;
+    }
+    function _mdlTip(r, g){
+        if (!r.e) return 'Not counted yet by the weekly APM check';
+        var n = typeof r.e.n === 'number' ? r.e.n : 0;
+        return 'Booked on ' + n + ' different work order' + (n === 1 ? '' : 's') + ' across the model ' + g.label + ' positions';
+    }
+    function _mdlCardHtml(key, g, rows){
+        if (!rows.length) return '';
+        var grp = {}, order = [], anyOrange = false, many = rows.length > 8;
+        rows.forEach(function(r){
+            var k = r.gk || '\uffff';
+            if (!grp[k]) { grp[k] = { label: r.gk ? r.gl : 'Other (no name yet)', rows: [] }; order.push(k); }
+            grp[k].rows.push(r);
+        });
+        order.sort();
+        window._mdlG = g; window._mdlInfo = [];
+        var h = '<div class="card" id="mdl-card" data-key="' + escapeHtml(key) + '"><h2>Used on other model ' + escapeHtml(g.label) + ' positions <span style="font-size:12px;font-weight:400;color:#6b7280;">' + rows.length + ' part' + (rows.length === 1 ? '' : 's') + '</span></h2>';
+        h += '<p style="font-size:12px;color:#6b7280;margin:0 0 6px;">Parts linked on the other ' + (g.n - 1) + ' position' + (g.n === 2 ? '' : 's') + ' with model ' + escapeHtml(g.label) + ', but not on this one. The same model can come in different sizes, so check the size before you use one. Tap a part to see where it is linked.</p>';
+        if (many) h += '<input type="search" class="mdl-filter" placeholder="Filter: name, APN, bin, description" aria-label="Filter these parts" oninput="filterMdlParts(this)">';
+        order.forEach(function(k){
+            var G = grp[k];
+            G.rows.sort(function(a, b){
+                if (a.orange !== b.orange) return a.orange ? 1 : -1;   // black (well backed) first
+                if (a.on.length !== b.on.length) return b.on.length - a.on.length;
+                return a.apn < b.apn ? -1 : (a.apn > b.apn ? 1 : 0);
+            });
+            h += '<details class="mdl-grp"' + (many ? '' : ' open data-open0="1"') + '><summary><span class="mdl-chev" aria-hidden="true">&#9656;</span><span>' + escapeHtml(G.label) + '</span><span class="mdl-n">' + G.rows.length + '</span></summary>';
+            h += '<table class="lr-table"><thead><tr><th>Part</th><th class="lr-times">Positions</th><th class="lr-date">Last replaced</th></tr></thead><tbody>';
+            G.rows.forEach(function(r){
+                var i = window._mdlInfo.length; window._mdlInfo.push(r);
+                if (r.orange) anyOrange = true;
+                var p = r.p, desc = p.partDescription || p.notes || '', bin = p.binLocation || p.location || '';
+                var hay = [r.gl, r.apn, desc, bin, p.partClass || p.partType || ''].join(' ').toLowerCase();
+                h += '<tr class="lr-tap mdl-row' + (r.orange ? ' unconf-row' : '') + '" data-search="' + escapeHtml(hay) + '" title="' + escapeHtml(_mdlTip(r, g)) + '" onclick="openMdlPart(' + i + ')">';
+                h += '<td><a class="search-link" href="#" onclick="return false;">' + escapeHtml(r.apn) + '</a>' + (bin ? ' <span class="lr-sub">Bin ' + escapeHtml(bin) + '</span>' : '') + (desc ? '<div class="lr-sub">' + escapeHtml(desc) + '</div>' : '') + '</td>';
+                h += '<td class="lr-times">' + r.on.length + ' of ' + g.n + '</td>';
+                if (r.e && r.e.d) h += '<td class="lr-date"><div style="font-weight:600;">' + escapeHtml(_replDate(r.e.d)) + '</div><div class="lr-sub mdl-on">on ' + escapeHtml(String(r.e.c || '')) + '</div></td>';
+                else h += '<td class="lr-date"><span class="lr-none">No APM record</span></td>';
+                h += '</tr>';
+            });
+            h += '</tbody></table></details>';
+        });
+        if (many) h += '<p class="lr-none mdl-nomatch" style="display:none;">No part matches.</p>';
+        if (anyOrange) h += '<p class="unconf-legend">Orange = only a few APM work orders back it across all the model ' + escapeHtml(g.label) + ' positions so far. It turns black once enough bookings do.</p>';
+        return h + '</div>';
+    }
+    function _mdlFill(p, key, g, allParts){
+        var mine = function(){ var el = document.getElementById('mdl-card'); return (el && el.getAttribute('data-key') === String(key)) ? el : null; };
+        p.then(function(mp){
+            var el = mine(); if (!el) return;   // the user has moved on to another page
+            var h = mp ? _mdlCardHtml(key, g, _mdlRows(g, allParts, mp)) : '';
+            if (h) el.outerHTML = h; else el.remove();
+        }).catch(function(e){ var el = mine(); if (el) el.remove(); console.warn('Same model card failed', e); });
+    }
+    function filterMdlParts(inp){
+        var q = (inp && inp.value || '').trim().toLowerCase(), terms = q ? q.split(/\s+/) : [];
+        var card = inp && inp.closest && inp.closest('.card'); if (!card) return;
+        var grps = card.querySelectorAll('details.mdl-grp'), shown = 0;
+        for (var g = 0; g < grps.length; g++) {
+            var rows = grps[g].querySelectorAll('tr.mdl-row'), n = 0;
+            for (var i = 0; i < rows.length; i++) {
+                var hay = rows[i].getAttribute('data-search') || '', ok = true;
+                for (var j = 0; j < terms.length; j++) { if (hay.indexOf(terms[j]) < 0) { ok = false; break; } }
+                rows[i].style.display = ok ? '' : 'none'; if (ok) n++;
+            }
+            grps[g].style.display = n ? '' : 'none';
+            grps[g].open = terms.length ? n > 0 : grps[g].hasAttribute('data-open0');
+            var c = grps[g].querySelector('.mdl-n'); if (c) c.textContent = terms.length ? (n + ' of ' + rows.length) : String(rows.length);
+            shown += n;
+        }
+        var none = card.querySelector('.mdl-nomatch'); if (none) none.style.display = shown ? 'none' : '';
+    }
+    function openMdlPart(i){
+        var r = window._mdlInfo && window._mdlInfo[i], g = window._mdlG; if (!r || !g) return;
+        var p = r.p, desc = p.partDescription || p.notes || '', bin = p.binLocation || p.location || '';
+        var chip = function(c, prim){ return '<button type="button" class="carr-chip' + (prim ? ' carr-prim' : '') + '" onclick="closeModal();openDetail(\x27equipment\x27,\x27' + escapeAttrArg(g.pos[c] || sanitizeKey(c)) + '\x27)">' + escapeHtml(c) + '</button>'; };
+        var body = r.gl ? '<div style="font-size:14px;font-weight:600;margin-bottom:4px;">' + escapeHtml(r.gl) + '</div>' : '';
+        if (desc) body += '<div class="lr-sub" style="margin-bottom:6px;">' + escapeHtml(desc) + '</div>';
+        if (bin) body += '<p style="font-size:14px;margin:0 0 8px;">Bin <strong>' + escapeHtml(bin) + '</strong></p>';
+        body += '<p style="font-size:13px;margin:0;">Linked on ' + r.on.length + ' of the ' + g.n + ' model ' + escapeHtml(g.label) + ' positions:</p><div class="carr-chips">' + r.on.map(function(c){ return chip(c, false); }).join('') + '</div>';
+        if (r.e && r.e.d) body += '<p style="font-size:13px;margin:0;">Last replaced <strong>' + escapeHtml(_replDate(r.e.d)) + '</strong> <span class="lr-sub">' + escapeHtml(_replAgo(r.e.d)) + '</span> on:</p><div class="carr-chips">' + chip(String(r.e.c || ''), true) + '</div>';
+        else body += '<p style="font-size:13px;margin:0 0 8px;">No APM record of it being replaced on any model ' + escapeHtml(g.label) + ' position.</p>';
+        body += '<p class="' + (r.orange ? 'unconf-legend' : 'lr-sub') + '" style="margin-top:6px;">' + escapeHtml(_mdlTip(r, g)) + '.</p>';
+        showCustomModal(r.apn, body, [{label:'Open part', class:'btn-primary', value:'part'}, {label:'Close', value:'ok'}]).then(function(v){ if (v === 'part') openDetail('part', r.pk); });
+    }
+
+    // ============================================================
     // CROSSBELT CARRIERS (v1.30, 2026-10-27): every carrier is a position CARRIER.SC.001-258 (key CARRIER_SC_NNN). A train
     // (CB.SRT.01.CARR.NN) carries carrierRange [first, last]; its page shows one chip per carrier and the picked carrier's own
     // parts underneath. Carriers never show in search: a carrier search opens its train with that carrier picked.
@@ -6493,6 +6640,8 @@
                 var _fleet=_carrRange(data)?_fleetLinked(allParts,await getEquipmentCache(),data.conveyorNumber):null;   // trains: one combined list of every carrier's and train's parts
                 var eqParts=_fleet?_fleet.rows.map(function(r){return [r.k,r.p];}):Object.entries(allParts).filter(([k,p])=>_convArr(p.conveyors).indexOf(data.conveyorNumber)>=0);
                 var _replP=(eqParts.length>0&&!_carrRange(data))?_replLoad(data.conveyorNumber):null;   // trains: the Carriers card shows replacements per carrier instead
+                var _mdlG=_mdlOf(data)?_mdlGroup(data,await getEquipmentCache()):null;
+                var _mdlP=_mdlG?_mdlLoad(_mdlG.m):null;   // "Used on other model X positions": filled in after the page shows
                 html+='<div class="card"><h2 style="display:flex;align-items:center;justify-content:space-between;">Linked Parts <button class="btn btn-sm pending-hide" style="background:#2563eb;color:white;border:none;padding:4px 12px;border-radius:6px;font-size:12px;cursor:pointer;" onclick="event.stopPropagation();openLinkPartPopup(\x27'+escapeAttrArg(data.conveyorNumber)+'\x27)">+ Link Part</button></h2>';
                 if(_fleet&&eqParts.length>0)html+='<p class="fleet-note" style="font-size:12px;color:#6b7280;margin:0 0 10px;">Every part booked on any carrier, on any train. Every CARR page shows this same list. Carriers = how many of the '+_fleet.nCarr+' carriers it is linked on. Tap a carrier below to see its own parts.</p>';
                 if(eqParts.length>0){
@@ -6523,6 +6672,7 @@
                 html+='</div>';
                 // Last replaced (from APM): one small read per position, shown only when it could be read
                 if(_replP){try{var _repl=await _replP;if(_repl!==null)html+=_replCardHtml(eqParts,data.conveyorNumber,_repl);}catch(_rle){console.error('Last replaced card failed',_rle);}}
+                if(_mdlP)html+='<div class="card" id="mdl-card" data-key="'+escapeHtml(key)+'"><h2>Used on other model '+escapeHtml(_mdlG.label)+' positions</h2><p class="lr-sub">Loading\u2026</p></div>';
                 // Crossbelt train (CB.SRT.01.CARR.NN): roll-up of its carriers' parts
                 if(_carrRange(data)){try{html+=await renderTrainCarriers(data);}catch(_tce){console.error('Train carriers card failed',_tce);}}
                 // Parts Associated (imported reference, lazy-loaded per position)
@@ -6702,6 +6852,7 @@
             var detailEl = document.getElementById('detail-content');
             renderNotesSection(notesType, key, detailEl);
             if(type==='part'&&_plrP)_plrFill(_plrP,key,data,_plrConvs);
+            if(type==='equipment'&&_mdlP)_mdlFill(_mdlP,key,_mdlG,allParts);
 
             // Load thermal history if route
             if(type==='route'&&routeReadingRequired(data)){
@@ -7297,11 +7448,12 @@ function liveSearchSuggest(query,scope){
             try{
                 var results=[];
                 var[eq,pts,rts]=await Promise.all([getEquipmentCache(),getPartsCache(),getRoutesCache()]);
-                var _mi=getManualInductQuery(q),_cs=_carrSearch(q,eq);
+                var _mi=getManualInductQuery(q),_cs=_carrSearch(q,eq),_sg=getSorterGroupQuery(q);
                 // Collect ALL matches with relevance score — no early cutoff
                 Object.entries(eq).forEach(function([k,v]){
                     if(v.active===false)return;
                     if(_carrNo(v)!==null)return;   // carriers are reached through their train
+                    if(_sg){if(_inSorterGroup(_sg,v))results.push({type:'equipment',key:k,label:(v.positionName||v.conveyorNumber),sub:v.description||v.notes||'',_score:96});return;}   // sorter shorthand: just that sorter
                     var s=Math.max(scoreId(v.conveyorNumber),scoreId(v.positionName),scoreText(v.description),scoreText(v.notes));
                     if(_mi){var _cnl=(v.conveyorNumber||'').toLowerCase();if(_mi.some(function(p){return _cnl.indexOf(p)>=0;}))s=Math.max(s,v.isStation?95:70);}
                     if(_cs&&(v.conveyorNumber||'').toLowerCase()===_cs.cn)s=Math.max(s,100);
@@ -8131,10 +8283,25 @@ function liveSearchSuggest(query,scope){
         6: '21', 7: '22', 8: '23', 9: '24', 10: '25'
     };
 
+    // Sorter shorthands (Tittus, 2026-12-01): "sl2" = the shoe sorter lanes (description has SRT.SS.<no>), "sc3" = crossbelt
+    // sorter 01 (everything CB.SRT.01.*, carriers reached through their train). "sc3" therefore never means carrier 3.
+    function getSorterGroupQuery(queryLower) {
+        var q = String(queryLower || '').trim().toLowerCase();
+        if (/^sl\s*\.?\s*2$/.test(q)) return 'sl2';
+        if (/^sc\s*\.?\s*3$/.test(q)) return 'sc3';
+        return null;
+    }
+    function _inSorterGroup(g, eq) {
+        if (!g || !eq || _carrNo(eq) !== null) return false;
+        if (String(eq.type || '').trim().toLowerCase() === g) return true;   // SL2 and SC3 are also position Types
+        if (g === 'sl2') return /\bsrt\.ss\.\d/i.test(String(eq.description || ''));
+        return /^cb\.srt\.01\./i.test(String(eq.conveyorNumber || '')) || /^cb\.srt\.01\./i.test(String(eq.positionName || ''));
+    }
     // Crossbelt shorthands: "carrier 97", "sc 97", "carrier sc 97", "carrier.sc.97" -> carrier.sc.097; "train 7", "carr 7" -> cb.srt.01.carr.07
     // (search itself goes through _carrSearch, which swaps a carrier for its train)
     function getCarrierQuery(queryLower) {
         var q = String(queryLower || '').trim().toLowerCase(), m;
+        if (getSorterGroupQuery(q)) return null;
         m = /^(?:crossbelt\s*)?(?:carrier|sc)\s*[.#]?\s*(?:sc\s*[.#]?\s*)?(?:no\.?\s*)?(\d{1,3})$/.exec(q);
         if (m) { var n = parseInt(m[1], 10); if (n >= 1) return 'carrier.sc.' + ('00' + n).slice(-3); }
         m = /^(?:train|carr)\s*[.#]?\s*(?:no\.?\s*)?(\d{1,2})$/.exec(q);
@@ -10261,7 +10428,7 @@ function liveSearchSuggest(query,scope){
         {
             target: '#search-conveyor',
             title: 'Search anything',
-            text: 'The search box on Home is your quick escape hatch: type a position number, APN, part description, manufacturer reference, route number or keyword and jump straight to it. Multiple words all have to match. Tip: use * as a wildcard on an ID - e.g. CB.SRT.01.*.01 - to pin a middle or end segment. For focused browsing, use the tabs.',
+            text: 'The search box on Home is your quick escape hatch: type a position number, APN, part description, manufacturer reference, route number or keyword and jump straight to it. Multiple words all have to match. Tip: use * as a wildcard on an ID - e.g. CB.SRT.01.*.01 - to pin a middle or end segment. SL2 lists the shoe sorter lanes, SC3 the crossbelt sorter. For focused browsing, use the tabs.',
             position: 'bottom'
         },
         {
@@ -10513,6 +10680,7 @@ function liveSearchSuggest(query,scope){
         html += '<li><strong>Routes</strong> \u2014 search by route number, type name, or synonyms (e.g. "ultrasound 03")</li>';
         html += '<li>Multiple words = all must match (e.g. "bearing A05" finds bearings in aisle A05)</li>';
         html += '<li><strong>Wildcard:</strong> put a <strong>*</strong> in an ID to stand for anything, e.g. <code>CB.SRT.01.*.01</code> pins the middle and end segments</li>';
+        html += '<li><strong>Sorters:</strong> <code>SL2</code> lists the shoe sorter lanes; <code>SC3</code> lists crossbelt sorter 01 (carrier trains, manual inducts, takeaways and the lane). For one carrier, type e.g. <code>carrier 97</code></li>';
         html += '<li>"More results" links are clickable \u2014 expand to see all matches</li>';
         html += '</ul></div>';
 
@@ -10537,6 +10705,7 @@ function liveSearchSuggest(query,scope){
         html += '<li>"Linked Parts" are connections made in this app; "Parts Associated" is the reference list imported from APM \u2014 they are separate</li>';
         html += '<li>Just below Linked Parts, <strong>Last replaced</strong> shows when each linked part was last booked in APM (the date the work order was completed). Tap a row to see every date and work order. <strong>No APM record</strong> means no booking was found for that part on that position</li>';
         html += '<li>On a part\x27s page, <strong>Last replaced</strong> (under Linked Positions) shows when that part was last booked on each of its positions, newest first</li>';
+        html += '<li>On a position with a model number, <strong>Used on other model \u2026 positions</strong> lists the parts linked on the other positions with the same model but not on this one, grouped by name. Orange = only a few APM work orders back the part across those positions so far, black = enough do. Nothing is copied: Last replaced stays on the position the part was booked on. The same model can come in different sizes, so check before you use one</li>';
         html += '</ul></div>';
 
         // Parts
@@ -10664,8 +10833,9 @@ function liveSearchSuggest(query,scope){
             ['Can I change a screenshot?', 'Only admins add or replace screenshots (since 26 Nov 2026), so the SCADA maps stay correct. If one is wrong or missing, tap Request review under it (Request a screenshot where there is none): every admin gets a message with a button that opens that position or route.'],
             ['The position or part I need isn\'t in the app.', 'Adding brand-new positions, parts and routes is an admin job. Ask an admin (Tittus / strtt or Alex / vladesca) to add it and it will appear for everyone. If you try to add a FWO for a position that is not in the app, or link a part whose APN is not in the catalogue, the app will point you to an admin.'],
             ['What is the difference between "Linked Parts" and "Parts Associated"?', 'Linked Parts are parts you or a colleague have connected to that position in the app. Parts Associated is the reference list imported from APM. Linking or unlinking a part never deletes it \u2014 it only changes the connection.'],
+            ['What is "Used on other model \u2026 positions"?', 'On a position with a model number, it lists the parts linked on the other positions with the same model but not on this one, grouped by name. Tap a part to see where it is linked and when it was last replaced. Orange = only a few APM work orders back the part across all positions of that model so far, black = enough do; Linked Parts on those positions now count the same way. Nothing is copied: Last replaced stays on the position the part was booked on. The same model can come in different sizes (roller lengths, belt sizes), so check before you use one.'],
             ['How do I add a photo?', 'Admins: on a position or route, open Edit, then paste a screenshot with Ctrl+V (the clipboard listener is always on) or use the upload button. Technicians: screenshots are admin-only, so tap Request review under a wrong one, or Request a screenshot where there is none. Tap any photo to view it fullscreen; pinch to zoom on mobile.'],
-            ['How do I search faster?', 'Type any position number, APN, description, manufacturer reference or route number \u2014 multiple words all have to match. Use * as a wildcard on an ID, e.g. CB.SRT.01.*.01, to pin a middle or end segment.'],
+            ['How do I search faster?', 'Type any position number, APN, description, manufacturer reference or route number \u2014 multiple words all have to match. Use * as a wildcard on an ID, e.g. CB.SRT.01.*.01, to pin a middle or end segment. SL2 lists the shoe sorter lanes and SC3 the crossbelt sorter (carrier trains, manual inducts, takeaways); for one carrier, type e.g. carrier 97.'],
             ['Do I stay signed in?', 'On your own device, yes. Tick "shared device" when you sign in and you will be logged out when you close the app. Either way, if your account is idle for more than 7 days you will be asked for your PIN again.'],
             ['I forgot my PIN, or want to change it.', 'Use Forgot PIN on the sign-in screen to get a reset email (the new PIN must be 6+ digits, numbers only), or Change PIN under Account in the menu once you are signed in.'],
             ['Something looks out of date.', 'Reload the page \u2014 the app updates live from the database. If a number looks stuck, a hard refresh clears it.'],
