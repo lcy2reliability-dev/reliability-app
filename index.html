@@ -407,6 +407,7 @@
         .rec-point-row input.rec-alert{ border-color:#ef4444; background:#fef2f2; }
         .rec-point-row input.rec-active{ box-shadow:0 0 0 3px rgba(37,99,235,.35); border-color:#2563eb; }
         .rec-hint{ font-size:11px; color:#6b7280; margin-top:3px; margin-left:2px; }
+        .rec-cool{ font-size:12px; color:#6b7280; font-style:italic; margin-top:2px; margin-left:2px; }
         .rec-savebar{ position:sticky; bottom:0; background:#fff; border-top:1px solid #e5e7eb; padding:10px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; box-shadow:0 -2px 8px rgba(0,0,0,0.06); z-index:5; border-radius:0 0 8px 8px; }
         .rec-counter{ font-size:13px; font-weight:600; color:#374151; }
         .rec-savebar-btns{ display:flex; gap:8px; }
@@ -858,8 +859,8 @@
         .rec-amb, .form-group label.rec-amb{ display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 4px; margin:0; font-size:13px; font-weight:500; color:#6b7280; white-space:nowrap; cursor:pointer; user-select:none; -webkit-user-select:none; }
         .rec-amb input[type=checkbox]{ width:22px !important; height:22px !important; min-height:0 !important; padding:0 !important; margin:0 !important; flex:none !important; accent-color:#d97706; }
         .rec-amb input[type=checkbox]:checked + span{ color:#92400e; font-weight:600; }
-        input[type=number].rec-is-amb{ background:#fef3c7 !important; border-color:#f59e0b !important; color:#92400e; }
-        input[type=number].rec-is-amb::placeholder{ color:#92400e; opacity:1; }
+        input[type=number].rec-is-amb, input[type=text].rec-is-amb{ background:#fef3c7 !important; border-color:#f59e0b !important; color:#92400e; }
+        input[type=number].rec-is-amb::placeholder, input[type=text].rec-is-amb::placeholder{ color:#92400e; opacity:1; }
         .reading-chip.rc-amb{ background:#fef3c7; color:#92400e; }
         .reading-chip.rc-blank{ background:#f3f4f6; color:#6b7280; border:1px dashed #cbd5e1; }
         .reading-chip.rc-nc{ background:#f3f4f6; color:#6b7280; }
@@ -869,7 +870,7 @@
         .ar-opt input, .ar-tick input{ width:20px; height:20px; margin:2px 0 0; flex:0 0 auto; }
         .ar-tick{ display:flex; gap:10px; align-items:center; min-height:44px; font-size:13px; color:#111827; cursor:pointer; }
         .th-sum{ font-size:12px; color:#92400e; font-weight:600; margin:2px 0 4px; }
-        @media (max-width:640px){ .rec-point-row .rec-inwrap{ width:100%; } .rec-point-row .rec-inwrap input[type=number]{ flex:1; min-width:0; width:auto; } }
+        @media (max-width:640px){ .rec-point-row .rec-inwrap{ width:100%; } .rec-point-row .rec-inwrap input[type=number], .rec-point-row .rec-inwrap input[type=text]{ flex:1; min-width:0; width:auto; } }
     </style>
 </head>
 <body>
@@ -1495,7 +1496,7 @@
     function _hasTemp(e){ if (!e || !e.readings) return false; for (var k in e.readings){ var n = parseFloat(e.readings[k]); if (isFinite(n) && n > TEMP_MIN) return true; } return false; }
     // v1.30: the route points Record Readings asks for (names ending " Motor" / " Gearbox"); others never get a box
     function _recPts(list){ return (list || []).filter(function(m){ m = String(m || ''); return m.endsWith(' Motor') || m.endsWith(' Gearbox'); }); }
-    function _badTempMsg(c){ return 'Check ' + c + ': enter a temperature above 0 and up to ' + TEMP_MAX + ' \u00b0C. If you can\x27t get a true reading, leave it blank or tick Ambient.'; }
+    function _badTempMsg(c){ return 'Check ' + c + ': enter a temperature above 0 and up to ' + TEMP_MAX + ' \u00b0C. If you can\x27t get a true reading or the equipment isn\x27t running, leave it blank or tick Ambient.'; }
     function _savedMsg(base, nb, na){ var p = []; if (nb) p.push(nb + ' left blank'); if (na) p.push(na + ' Ambient'); return p.length ? (base + ' ' + p.join(', ') + ' (shown as such in the history, never used for alarms or the median).') : base; }
     function escapeHtml(s){ if(s===null||s===undefined)return ''; return String(s).replace(/[&<>\"']/g,function(ch){return {'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[ch];}); }
     function escapeAttrArg(s){ return String(s==null?'':s).replace(/\\/g,'\\\\').replace(/'/g,'\\x27').replace(/\r?\n/g,' ').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -2053,7 +2054,8 @@
     function _draftKey(rk){ return 'rme_draft_'+rk; }
     function saveDraft(routeKey){
         try{
-            var d={}; document.querySelectorAll('#detail-content input[type=number]').forEach(function(inp){ if(inp.value!=='') d[inp.id]=inp.value; });
+            // drop a trailing dot ("38." from the step keypad): a restored number box would blank it
+            var d={}; document.querySelectorAll('#detail-content input[type=number], #rec-points input[type=text]').forEach(function(inp){ var v=inp.value.replace(/\.$/,''); if(v!=='') d[inp.id]=v; });
             document.querySelectorAll('#detail-content .rec-amb input[type=checkbox]').forEach(function(cb){ if(cb.checked) d[cb.id]='1'; });
             var nn=document.getElementById('rec-note-input'); if(nn&&nn.value) d.__note=nn.value;
             if(Object.keys(d).length) localStorage.setItem(_draftKey(routeKey), JSON.stringify(d));
@@ -3071,32 +3073,37 @@
         var h = '<div class="rec-point" data-idx="' + idx + '">';
         h += '<div class="rec-point-row"><span class="rec-label">' + label + '</span>';
         h += '<span class="rec-inwrap"><input type="number" inputmode="decimal" id="rec-' + idx + '" data-component="' + escapeHtml(component) + '" placeholder="\u00b0C" step="0.1" oninput="recTint(this);saveDraft(\x27' + escapeAttrArg(routeKey) + '\x27);updateRecCounter();" onfocus="recFieldFocus(this)">';
-        h += '<label class="rec-amb" title="Tick when you can\x27t get a true reading. Saved as Ambient, never as a number."><input type="checkbox" id="amb-' + idx + '" data-component="' + escapeHtml(component) + '" onchange="recAmbToggle(' + idx + ');saveDraft(\x27' + escapeAttrArg(routeKey) + '\x27);updateRecCounter();"><span>Ambient</span></label></span></div>';
+        h += '<label class="rec-amb" title="Tick when you can\x27t get a true reading or the equipment isn\x27t running. Saved as Ambient, never as a number."><input type="checkbox" id="amb-' + idx + '" data-component="' + escapeHtml(component) + '" onchange="recAmbToggle(' + idx + ');saveDraft(\x27' + escapeAttrArg(routeKey) + '\x27);updateRecCounter();"><span>Ambient</span></label></span></div>';
         h += '<div class="rec-hint" id="hint-' + idx + '">' + hint + '</div>';
+        h += '<div class="rec-cool" id="cool-' + idx + '" style="display:none;">Much cooler than usual \u2013 was it running? If not, tick Ambient. (not an alert)</div>';
         h += '</div>';
         return h;
     }
     // v1.30 (2026-11-04): Ambient tick clears + locks the number box (shows "Ambient"); untick to type again
     function recAmbToggleEl(cb, inpId){
         var inp = document.getElementById(inpId); if (!cb || !inp) return;
-        if (cb.checked){ inp.value = ''; inp.disabled = true; inp.placeholder = 'Ambient'; inp.classList.add('rec-is-amb'); inp.classList.remove('rec-ok', 'rec-warn', 'rec-alert'); }
+        if (cb.checked){ inp.value = ''; inp.disabled = true; inp.placeholder = 'Ambient'; inp.classList.add('rec-is-amb'); inp.classList.remove('rec-ok', 'rec-warn', 'rec-alert'); _recCool(inp, false); }
         else { inp.disabled = false; inp.placeholder = inp.getAttribute('data-ph') || '\u00b0C'; inp.classList.remove('rec-is-amb'); }
     }
     function recAmbToggle(idx){ recAmbToggleEl(document.getElementById('amb-' + idx), 'rec-' + idx); }
+    // Cooler readings never alarm (12-16); a quiet note only, as a big drop can mean the line was stopped
+    function _recCool(inp, on){ var n = document.getElementById('cool-' + String(inp.id).replace(/^rec-/, '')); if (n) n.style.display = on ? '' : 'none'; }
     function recTint(inp){
         var st = _recStats[inp.id];
         inp.classList.remove('rec-ok', 'rec-warn', 'rec-alert');
+        _recCool(inp, false);
         if (!inp.value || inp.value.trim() === '') return;
         var v = parseFloat(inp.value); if (isNaN(v)) return;
         if (!st || st.avg === null || st.count < 3){ inp.classList.add('rec-ok'); return; }
-        var dev = Math.abs(v - st.avg);
+        var dev = v - st.avg;
+        _recCool(inp, dev < -10);
         if (dev > 10) inp.classList.add('rec-alert');
         else if (dev > 7) inp.classList.add('rec-warn');
         else inp.classList.add('rec-ok');
     }
     function updateRecCounter(){
         var filled = 0;
-        document.querySelectorAll('#rec-points input[type="number"]').forEach(function(inp){ if ((inp.value && inp.value.trim() !== '') || inp.classList.contains('rec-is-amb')) filled++; });
+        document.querySelectorAll('#rec-points input[type="number"], #rec-points input[type="text"]').forEach(function(inp){ if ((inp.value && inp.value.trim() !== '') || inp.classList.contains('rec-is-amb')) filled++; });
         var c = document.getElementById('rec-counter'); if (c) c.textContent = filled + ' of ' + _recTotal + ' reading' + (_recTotal === 1 ? '' : 's') + ' entered';
         var sc = document.getElementById('rec-step-counter'); if (sc) sc.textContent = filled + ' of ' + _recTotal + ' entered so far';
     }
@@ -3107,12 +3114,13 @@
         var sb = document.getElementById('rec-savebar'); if (sb) sb.style.display = 'none';
         var tg = document.getElementById('rec-step-toggle'); if (tg) tg.style.display = 'none';
         var stepbar = document.getElementById('rec-stepbar'); if (stepbar) stepbar.style.display = 'block';
-        _stepFields.forEach(function(inp){ inp.setAttribute('readonly', 'readonly'); });
+        // A number box blanks a half-typed "38.", so in step mode the boxes are text boxes that only the keypad fills
+        _stepFields.forEach(function(inp){ inp.type = 'text'; inp.setAttribute('readonly', 'readonly'); });
         _renderStep();
     }
     function exitStepMode(){
         _stepMode = false;
-        (_stepFields || []).forEach(function(inp){ inp.removeAttribute('readonly'); inp.classList.remove('rec-active'); });
+        (_stepFields || []).forEach(function(inp){ inp.value = inp.value.replace(/\.$/, ''); inp.type = 'number'; inp.removeAttribute('readonly'); inp.classList.remove('rec-active'); });
         document.querySelectorAll('.rec-point-group').forEach(function(g){ g.classList.remove('rec-hidden'); });
         var sb = document.getElementById('rec-savebar'); if (sb) sb.style.display = '';
         var tg = document.getElementById('rec-step-toggle'); if (tg) tg.style.display = '';
@@ -3214,7 +3222,7 @@
     // ============================================================
     // TREND POP-UP (added 2026-10-28, still v1.30): tap a sparkline to open a proper chart of the real
     // temperatures against dates. Default view = average of all components (what the sparkline shows);
-    // pick one component to see its median and the +/-10 C limits. Uses the same Chart.js as the route page.
+    // pick one component to see its median and the +10 C limit. Uses the same Chart.js as the route page.
     // ============================================================
     var TREND_MAX = 60, _trendChart = null, _trendSeq = 0;
     function _trendCleanup(){
@@ -3350,7 +3358,7 @@
                 }];
                 if (band !== null){
                     var ref = function(label, y, color, dash){ return { label: label, data: [{ x: xmin, y: y }, { x: xmax, y: y }], borderColor: color, borderDash: dash, borderWidth: 1.5, pointRadius: 0, pointHoverRadius: 0, fill: false, tension: 0, clip: 0 }; };
-                    datasets.push(ref('Median ' + band.toFixed(1) + '\u00b0C', band, '#6b7280', [6, 4]), ref('Upper limit ' + (band + 10).toFixed(1) + '\u00b0C', band + 10, '#ef4444', [4, 4]), ref('Lower limit ' + (band - 10).toFixed(1) + '\u00b0C', band - 10, '#3b82f6', [4, 4]));
+                    datasets.push(ref('Median ' + band.toFixed(1) + '\u00b0C', band, '#6b7280', [6, 4]), ref('Upper limit ' + (band + 10).toFixed(1) + '\u00b0C', band + 10, '#ef4444', [4, 4]));
                 }
                 _trendChart = new Chart(cv.getContext('2d'), { type: 'line', data: { datasets: datasets }, options: {
                     responsive: true, maintainAspectRatio: false, animation: { duration: 250 },
@@ -3433,7 +3441,7 @@
             tbl.innerHTML = t + '</tbody></table></div>';
             var nt = 'Tap or drag across the chart to read each temperature and date. ';
             if (pts.some(function(p){ return p.ex; })) nt += '* Not counted in the median after an alert reset (grey on the chart). ';
-            if (isAvg && multi) nt += 'The average is the mean of every component recorded on that visit. Pick a component above to see its median and the \u00b110\u00b0C limits. ';
+            if (isAvg && multi) nt += 'The average is the mean of every component recorded on that visit. Pick a component above to see its median and the +10\u00b0C limit. ';
             if (Object.keys(raw).length >= TREND_MAX) nt += 'Showing the latest ' + TREND_MAX + ' readings.';
             if (note) note.textContent = nt;
         }
@@ -3449,9 +3457,9 @@
     // ack = the reading stays in the median, only its alert is cleared. Every median and alarm goes through _arFilter so they all agree.
     var _arCache = null, _arTime = 0;
     var _AR_MODES = [
-        ['ignore', 'Bad reading: disregard it', 'Line stopped, light load, wrong point or a misread. Left out of the median. Monitoring carries on against the existing median, so the next reading alarms if it is still more than 10\u00b0C out.'],
+        ['ignore', 'Bad reading: disregard it', 'Line stopped, light load, wrong point or a misread. Left out of the median. Monitoring carries on against the existing median, so the next reading alarms if it is still more than 10\u00b0C above it.'],
         ['baseline', 'Something changed: new baseline', 'Motor or gearbox replaced, repaired, or the load or speed changed. Earlier readings stop counting. The next 3 readings set the new median; alarms start again from the 4th.'],
-        ['ack', 'Genuine reading: being dealt with', 'Fault found and a job raised, or checked and acceptable. The reading stays in the median. The alert clears now and comes back at the next reading if it is still more than 10\u00b0C out.']
+        ['ack', 'Genuine reading: being dealt with', 'Fault found and a job raised, or checked and acceptable. The reading stays in the median. The alert clears now and comes back at the next reading if it is still more than 10\u00b0C above the median.']
     ];
     var _AR_REASONS = {
         ignore: ['Line stopped or lightly loaded', 'Wrong point measured', 'Faulty or misread reading'],
@@ -3677,7 +3685,7 @@
             var b = document.getElementById('burger-alerts-badge');
             if (b){ if (alerts.length){ b.textContent = alerts.length; b.style.display = ''; } else { b.style.display = 'none'; } }
             var html = '<div class="card"><h2>Open Thermal Alerts</h2>';
-            html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Routes whose most recent reading is more than 10\u00b0C from that component\x27s own median - its typical reading (ISO 13373). Needs at least 3 earlier readings per component.</p>';
+            html += '<p style="font-size:13px;color:#6b7280;margin-bottom:12px;">Routes whose most recent reading is more than 10\u00b0C above that component\x27s own median - its typical reading (ISO 18434-1). A cooler reading never alarms. Needs at least 3 earlier readings per component.</p>';
             if (!alerts.length){
                 html += '<div class="empty-state">&#9989; No open alerts \u2014 every recorded route is within range.</div>';
             } else {
@@ -3845,7 +3853,7 @@
                     var latest = _ve[0], prior = _ve.slice(1), al = [];
                     comps.forEach(function(c){ var sk = sanitizeKey(c); var lv = latest.readings ? latest.readings[sk] : null; if (lv == null) return; var a = _detectAnomaly(sk, lv, prior, c); if (a && !_arAcked(_arL, latest._id, sk)) al.push(a); });
                     if (al.length){
-                        h += '<div class="pr-alert"><strong>' + al.length + ' anomaly flag' + (al.length === 1 ? '' : 's') + ' on the latest reading (more than 10\u00b0C vs its median):</strong><ul>';
+                        h += '<div class="pr-alert"><strong>' + al.length + ' anomaly flag' + (al.length === 1 ? '' : 's') + ' on the latest reading (more than 10\u00b0C above its median):</strong><ul>';
                         al.forEach(function(a){ h += '<li>' + escapeHtml(a.disp) + ': ' + a.val + '\u00b0C vs median ' + a.avg.toFixed(1) + '\u00b0C (' + a.dirSign + a.diff + '\u00b0C)</li>'; });
                         h += '</ul></div>';
                     }
@@ -4828,8 +4836,7 @@
             var _mkArr = function(off){ return labels.map(function(){ return _median + off; }); };
             _refDatasets = [
                 { label: 'Median ' + _median.toFixed(1) + '\u00b0C', data: _mkArr(0), borderColor: '#6b7280', borderDash: [6,4], borderWidth: 1.5, pointRadius: 0, fill: false, tension: 0 },
-                { label: '+10\u00b0C', data: _mkArr(10), borderColor: '#ef4444', borderDash: [4,4], borderWidth: 1, pointRadius: 0, fill: false, tension: 0 },
-                { label: '-10\u00b0C', data: _mkArr(-10), borderColor: '#3b82f6', borderDash: [4,4], borderWidth: 1, pointRadius: 0, fill: false, tension: 0 }
+                { label: '+10\u00b0C', data: _mkArr(10), borderColor: '#ef4444', borderDash: [4,4], borderWidth: 1, pointRadius: 0, fill: false, tension: 0 }
             ];
         }
         thermalChart=new Chart(ctx,{type:'line',data:{labels,datasets:[{label:component+' (\u00b0C)',data:values,borderColor:'#2563eb',backgroundColor:'rgba(37,99,235,0.1)',fill:true,tension:0.3}].concat(_refDatasets)},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true}},scales:{y:{title:{display:true,text:'Temperature (\u00b0C)'}},x:{title:{display:true,text:'Date'}}}}});
@@ -8517,17 +8524,17 @@ function liveSearchSuggest(query,scope){
         if (hv.length < 3) return null;
         var _hs = hv.slice().sort(function(a, b){ return a - b; }); var _hn = _hs.length;
         var avg = (_hn % 2) ? _hs[(_hn - 1) / 2] : (_hs[_hn / 2 - 1] + _hs[_hn / 2]) / 2; /* MEDIAN (robust to spikes); var kept .avg for compatibility */
-        var threshold = 10; // 10 C deviation from the median = investigate (ISO 13373)
-        var isHot = val > avg + threshold, isCold = val < avg - threshold;
-        if (!isHot && !isCold) return null;
-        var diff = Math.abs(val - avg).toFixed(1);
-        return { component: component, disp: displayLabel || component, val: val, avg: avg, count: hv.length, diff: diff, isHot: isHot, dirWord: isHot ? 'above' : 'below', dirSign: isHot ? '+' : '-' };
+        var threshold = 10; // 10 C deviation from the median = investigate (ISO 18434-1)
+        // Only hotter than usual alarms (Tittus 12-16): a cooler reading is load or running time, not a fault
+        if (!(val > avg + threshold)) return null;
+        var diff = (val - avg).toFixed(1);
+        return { component: component, disp: displayLabel || component, val: val, avg: avg, count: hv.length, diff: diff, isHot: true, dirWord: 'above', dirSign: '+' };
     }
     async function showAnomalySummary(routeKey, anomalies, prefillNote){
         if (!anomalies || anomalies.length === 0) return;
         var n = anomalies.length;
         showToast(n + ' thermal alert' + (n === 1 ? '' : 's') + ' detected \u2014 review before closing', 'error');
-        var body = '<div style="font-size:13px;color:#374151;margin-bottom:10px;">' + n + ' reading' + (n === 1 ? '' : 's') + ' more than 10\u00b0C from the median (ISO 13373):</div>';
+        var body = '<div style="font-size:13px;color:#374151;margin-bottom:10px;">' + n + ' reading' + (n === 1 ? '' : 's') + ' more than 10\u00b0C above the median (ISO 18434-1):</div>';
         anomalies.forEach(function(a){
             var alertColor = a.isHot ? '#b91c1c' : '#1d4ed8';
             var alertBg = a.isHot ? '#fef2f2' : '#eff6ff';
@@ -8899,7 +8906,7 @@ function liveSearchSuggest(query,scope){
         Object.keys(_rd0).concat(Object.keys(_am0)).forEach(function(k){ if (components.indexOf(k) < 0){ components.push(k); _dispOf[k] = _lb0[k] || k; } });
         var recordedDate = entry.timestamp ? new Date(entry.timestamp).toLocaleString() : '';
         var bodyHtml = '<p style="font-size:12px;color:#6b7280;margin-bottom:8px;">Recorded: ' + recordedDate + (entry.recordedBy ? ' by ' + escapeHtml(entry.recordedBy) : '') + '</p>';
-        bodyHtml += '<p style="font-size:12px;color:#6b7280;margin-bottom:14px;">Empty boxes are points left blank on this visit: type a reading to fill one in. No true reading? Leave it empty, or tick Ambient.</p>';
+        bodyHtml += '<p style="font-size:12px;color:#6b7280;margin-bottom:14px;">Empty boxes are points left blank on this visit: type a reading to fill one in. No true reading, or not running? Leave it empty, or tick Ambient.</p>';
         if (components.some(function(c){ return _rd0[c] != null && validTemp(_rd0[c]) === null; })){
             var _onlyBad = !Object.keys(_am0).length && Object.keys(_rd0).every(function(k){ return validTemp(_rd0[k]) === null; });
             bodyHtml += '<p class="tr-old0" style="font-size:12px;color:#92400e;margin:-8px 0 14px;">A stored value that is not a real reading (0 or out of range) is shown as blank. ' + (_onlyBad ? 'This visit has no real readings: enter one, tick Ambient, or use Delete This Reading.' : 'Saving removes it.') + '</p>';
@@ -9032,7 +9039,7 @@ function liveSearchSuggest(query,scope){
         var hasData = false;
         var _badTemp = null;
         var _ambient = {}, _blanks = [];
-        document.querySelectorAll('#detail-content input[type="number"]').forEach(function(inp) {
+        document.querySelectorAll('#detail-content input[type="number"], #rec-points input[type="text"]').forEach(function(inp) {
             var component = inp.dataset.component || inp.id;
             if (inp.value && inp.value.trim() !== '') {
                 var _n = validTemp(inp.value);
@@ -10452,7 +10459,7 @@ function liveSearchSuggest(query,scope){
         {
             target: null,
             title: 'Anomaly flags & Open Alerts',
-            text: 'When you save a reading more than 10\u00b0C above or below that component\'s own median - its typical reading, worked out from the last few (ISO 13373) - the app flags it and asks you to note what you saw. Every open flag collects under Open Alerts, in the menu and on your dashboard with a red count, so nothing slips through.',
+            text: 'When you save a reading more than 10\u00b0C above that component\'s own median - its typical reading, worked out from the last few (ISO 18434-1) - the app flags it and asks you to note what you saw. Every open flag collects under Open Alerts, in the menu and on your dashboard with a red count, so nothing slips through.',
             position: 'center'
         },
         {
@@ -10735,8 +10742,8 @@ function liveSearchSuggest(query,scope){
         html += '<li>On the CBM tab, open a thermal route and tap <strong>Record New Readings</strong></li>';
         html += '<li>Enter the <strong>Motor</strong> and <strong>Gearbox</strong> temperature at each point; use <strong>Step-by-step</strong> mode to go one field at a time. A counter shows how many you have entered.</li>';
         html += '<li>As you type, the field tints green / amber / red so you can see at a glance if a value is drifting</li>';
-        html += '<li><strong>Can\'t get a true reading?</strong> Leave the box empty, or tick <strong>Ambient</strong> next to it. Never type 0 or an estimate. Blank and Ambient points are never used for the median, alarms or charts. The saved reading lists every point in APM order, showing <em>blank</em> or <em>Ambient</em> where there was no reading, so the lines match APM when you copy them across.</li>';
-        html += '<li><strong>Anomaly flags:</strong> when you save a reading more than <strong>10\u00b0C</strong> above or below that component\'s own <strong>median</strong> (its typical reading, worked out from the last few, ISO 13373 \u2014 needs at least 3 past readings), the app flags it and asks you to note what you saw</li>';
+        html += '<li><strong>Can\'t get a true reading, or the equipment isn\'t running?</strong> Leave the box empty, or tick <strong>Ambient</strong> next to it. Never type 0 or an estimate. Blank and Ambient points are never used for the median, alarms or charts. The saved reading lists every point in APM order, showing <em>blank</em> or <em>Ambient</em> where there was no reading, so the lines match APM when you copy them across.</li>';
+        html += '<li><strong>Anomaly flags:</strong> when you save a reading more than <strong>10\u00b0C</strong> above that component\'s own <strong>median</strong> (its typical reading, worked out from the last few, ISO 18434-1 \u2014 needs at least 3 past readings), the app flags it and asks you to note what you saw</li>';
         html += '<li><strong>Open Alerts:</strong> every open flag collects in the menu under Open Alerts and on your dashboard, with a red count</li>';
         html += '<li><strong>Resetting an alert (admins):</strong> on Open Alerts tap <strong>Reset alert</strong> and pick what happened. <em>Bad reading</em> leaves that reading out of the median and keeps watching, so the next reading still alarms if it is out. <em>Something changed</em> (for example a new motor) starts a new baseline: the next 3 readings set the median. <em>Genuine reading</em> keeps the reading and clears the alert until the next one. Pick a reason and the components it applies to. Every reset is logged, shows on the route\'s Thermal History, and can be undone</li>';
         html += '<li>Median is used (not a plain average) so a single freak reading in the history cannot hide the next real fault</li>';
@@ -10825,8 +10832,8 @@ function liveSearchSuggest(query,scope){
             ['What is the difference between a PM and a FWO on my Job list?', 'A PM (planned maintenance) is a routine scheduled task. A FWO is a follow-up work order that has been assigned to you in APM \u2014 adding it here gives you a handy note of the equipment, job instructions and parts while you are out on the floor, so you do not get caught out. And if you spot something out on the floor that needs a new FWO, add a job here with a note so raising it in APM afterwards is quick and clear. Either way, nothing is sent to APM.'],
             ['When do jobs leave my Job list?', 'Completed jobs are cleared automatically at the daily 4am sweep. Anything you leave unfinished carries over to the next day and shows in red as overdue until you complete it \u2014 then it clears at the next 4am sweep.'],
             ['How do I record thermal readings?', 'Go to the CBM tab, open a thermal route and tap Record New Readings. Enter the Motor and Gearbox temperature at each point (Step-by-step mode takes you one field at a time), add any notes and Save. Remember to also enter the readings into APM in the route\'s checklist \u2014 this app does not send them to APM.'],
-            ['What is an anomaly flag / Open Alert?', 'When you save a reading more than 10\u00b0C above or below that component\'s own median \u2014 its typical reading, worked out from the last few (ISO 13373, needs at least 3 past readings) \u2014 the app flags it and asks you to note what you saw. Open flags collect under Open Alerts, in the menu and on your dashboard. Median is used rather than a plain average because a single past spike (the very thing you are looking for) would drag an average up and hide the next fault.'],
-            ['Can an alert be reset?', 'Yes, by an admin: open Open Alerts and tap Reset alert. Pick Bad reading (left out of the median; the next reading still alarms if it is more than 10\u00b0C out), Something changed (a new baseline: the next 3 readings set the median, then alarms start again) or Genuine reading (the reading is kept; the alert clears and comes back at the next reading if it is still out). Every reset is logged with a reason, shows on the route\'s Thermal History, and can be undone. Anyone can clear an alert by taking a new reading with the line running normally.'],
+            ['What is an anomaly flag / Open Alert?', 'When you save a reading more than 10\u00b0C above that component\'s own median \u2014 its typical reading, worked out from the last few (ISO 18434-1, needs at least 3 past readings) \u2014 the app flags it and asks you to note what you saw. A reading below the median never alarms: it is usually lighter load or a shorter running time, not a fault. If it is more than 10\u00b0C cooler, a grey note under the box asks whether it was running; if it was not, tick Ambient. Open flags collect under Open Alerts, in the menu and on your dashboard. Median is used rather than a plain average because a single past spike (the very thing you are looking for) would drag an average up and hide the next fault.'],
+            ['Can an alert be reset?', 'Yes, by an admin: open Open Alerts and tap Reset alert. Pick Bad reading (left out of the median; the next reading still alarms if it is more than 10\u00b0C above), Something changed (a new baseline: the next 3 readings set the median, then alarms start again) or Genuine reading (the reading is kept; the alert clears and comes back at the next reading if it is still out). Every reset is logged with a reason, shows on the route\'s Thermal History, and can be undone. Anyone can clear an alert by taking a new reading with the line running normally.'],
             ['Which part fields can I edit?', 'Bin Location and Repairable. APN and everything else (description, class, criticality, manufacturer, supplier) are managed by admins from the stores database. Changing an APN, an admin action, keeps the old one searchable as a "Previous APN".'],
             ['Why can\'t I change the ID, type or description?', 'Those descriptive fields are managed by admins so the data stays consistent with APM and the stores database. As a technician you can add notes on any position, route or part, and tap Request review under a wrong or missing screenshot. If a descriptive field is wrong, ask an admin (Tittus / strtt or Alex / vladesca) to correct it.'],
             ['I made a mistake \u2014 can I fix it myself?', 'Yes, for anything you own: edit or delete your own notes. If a screenshot is wrong, tap Request review under it. Decommissioning, deleting records and editing the descriptive fields are admin-only, so ask an admin if one of those needs putting right.'],
